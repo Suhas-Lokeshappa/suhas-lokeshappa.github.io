@@ -1,0 +1,68 @@
+name: Portfolio
+run-name: ${{ inputs.title || github.event_name }} · Portfolio
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '27 6 * * *'
+  workflow_dispatch:
+    inputs:
+      title:
+        description: Resource title (leave all fields empty to sync projects)
+        type: string
+      link:
+        description: Public HTTPS link
+        type: string
+      reason:
+        description: Why I recommend it
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: portfolio
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || github.actor == github.repository_owner)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+      - run: pnpm install --frozen-lockfile
+      - name: Update portfolio data
+        if: github.event_name != 'push'
+        env:
+          TITLE: ${{ inputs.title }}
+          LINK: ${{ inputs.link }}
+          REASON: ${{ inputs.reason }}
+        run: |
+          if [[ -n "$TITLE$LINK$REASON" ]]; then
+            node scripts/update.mjs resource
+          else
+            node scripts/update.mjs sync
+          fi
+          git diff -- src/resources.json src/repositories.json >> "$GITHUB_STEP_SUMMARY"
+      - run: pnpm build
+      - name: Save validated updates
+        if: github.event_name != 'push'
+        run: |
+          git add src/repositories.json src/resources.json
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh portfolio content'
+            git push
+          fi
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - uses: actions/deploy-pages@v4

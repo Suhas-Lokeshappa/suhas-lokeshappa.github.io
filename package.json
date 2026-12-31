@@ -1,0 +1,1 @@
+{"name":"suhas-workbench","private":true,"type":"module","scripts":{"dev":"astro dev","build":"astro build","preview":"astro preview"},"dependencies":{"@fontsource-variable/space-grotesk":"^6.0.2","@fontsource/ibm-plex-mono":"^6.0.2","astro":"5.16.6"}}

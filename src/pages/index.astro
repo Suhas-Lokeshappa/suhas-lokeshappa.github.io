@@ -1,0 +1,65 @@
+---
+import '@fontsource-variable/space-grotesk'
+import '@fontsource/ibm-plex-mono/500.css'
+import '../style.css'
+import repositories from '../repositories.json'
+import resources from '../resources.json'
+import projects from '../projects.json'
+const github='https://github.com/Suhas-Lokeshappa'
+const base=import.meta.env.BASE_URL.replace(/\/$/,'')
+const notes=[
+['Verification','What makes a requirement testable?', '“The motor stops quickly” leaves two questions open. What starts the clock, and what counts as stopped? A test could start at the falling edge of an enable signal and end when measured shaft speed drops below a specified threshold. The test report should include the time limit, load and measurement resolution.'],
+['Robotics','Why a robot arm can reach a point two ways','Picture your hand resting on a table. You can move your elbow without moving your fingertips. A planar two-link arm has a simpler version of that choice. Many targets have both an elbow-up and an elbow-down solution. Joint limits and obstacles help decide which path to take.'],
+['Physical AI','How far does a robot travel during inference?', 'At 2 m/s, a robot travels 10 cm in 50 ms. That distance grows if the camera buffers frames or the controller waits for the next update. Timestamp the image at capture and the command at output to measure how old the observation is when the robot acts.']
+]
+---
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Suhas Lokeshappa — Engineering Workbench</title>
+<meta name="description" content="Suhas Lokeshappa’s embedded systems, robotics and physical AI projects, interactive demos and lab notes."/>
+<link rel="icon" href={base+'/chip.svg'}/>
+</head>
+<body id="home">
+<header><div class="wrap bar">
+<a class="brand" href="#home"><img src={base+'/chip.svg'} width="37" height="37" alt=""/>Suhas<span>.</span></a>
+<nav>{['Home','Projects','Lab Notes','About'].map(label=><a href={'#'+label.toLowerCase().replace(' ','-')}>{label}</a>)}</nav>
+<a class="git button" href={github} target="_blank" rel="noopener"><svg width="19" height="19" fill="currentColor" viewBox="0 0 24 24"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.82-.26.82-.58v-2.24c-3.34.72-4.04-1.42-4.04-1.42-.54-1.38-1.33-1.75-1.33-1.75-1.09-.74.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.48 1 .11-.78.42-1.3.76-1.6-2.66-.3-5.46-1.33-5.46-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.8 5.62-5.47 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.69.83.57A12 12 0 0 0 12 .5"/></svg>GitHub ↗</a>
+</div></header>
+<main>
+<div class="field"><div class="wrap hero">
+<div class="intro">
+<small class="status">System online</small>
+<h1>Hi, I’m Suhas<span>.</span></h1>
+<h2>Embedded Systems, Robotics<br/> &amp; Physical AI Engineer</h2>
+<p>I build intelligent systems that sense, compute, and act in the physical world.</p>
+<div class="actions"><a class="button primary" href="#projects">View projects <b>↓</b></a><a href="#lab-notes" class="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h15v18H5zM9 3v18M2 7h5M2 12h5M2 17h5M12 8h5"/></svg>Lab notes</a></div>
+</div>
+<figure>
+<div class="bench"><img width="1536" height="1024" src={base+'/bench.png'} alt="Pixel art electronics bench with laptop, oscilloscope, microcontroller and robot arm"/>
+{[['Robot arm',82,13,1],['Controller',48,56,0],['Signal scope',27,31,2],['Lab notes',10,44,3]].map(([label,x,y,i])=><button class="pin" data-open={i} style={'left:'+x+'%;top:'+y+'%'} aria-label={'Explore '+label}><span>{label}</span></button>)}</div>
+<figcaption><svg width="16" height="18" viewBox="0 0 16 18"><path d="M1 1v14l4-4 3 6 3-2-3-5h6z" fill="#ff641f" stroke="#18191b" stroke-width="1.4"/></svg> Click the hotspots to explore</figcaption>
+</figure>
+</div></div>
+<section class="wrap" id="projects">
+<div class="heading"><h2><em>01 /</em> Featured projects</h2><a href={github+'?tab=repositories'}>All repositories ↗</a></div>
+<div class="cards">{projects.map((p,i)=><button class="card" data-open={i}>
+<div class={'art art'+i}><small>{p.category}</small><img alt="" src={base+'/'+i+'.svg'}/></div>
+<div class="copy"><small>{p.status}</small><h3>{p.title} ↗</h3><p>{p.description}</p></div>
+</button>)}</div>
+{repositories.length>0 && <div class="feed"><h3>More on GitHub</h3>
+{repositories.map(r=><article><small>{r.date}</small><h3><a href={r.url}>{r.name} ↗</a></h3><p>{r.description}</p></article>)}</div>}
+</section>
+<section class="wrap" id="lab-notes"><h2><em>02 /</em> Lab notes</h2>
+{notes.map(([topic,title,body])=><details><summary><small>{topic}</small>{title}</summary><p>{body}</p></details>)}</section>
+{resources.length>0 && <section class="wrap feed" id="resources"><h2>Resources</h2>
+{resources.map(r=><article><h3><a href={r.url}>{r.title} ↗</a></h3><p>{r.reason}</p></article>)}</section>}
+<section class="wrap" id="about"><h2><em>03 /</em> About</h2><p>I’m Suhas Lokeshappa, an embedded systems, robotics and physical AI engineer. I’m interested in what happens between a sensor reading and a motor moving, and how to verify every step along the way.</p>
+<a href={github} class="button">Find me on GitHub ↗</a></section>
+</main>
+<footer class="wrap">Suhas Lokeshappa <a href="#home">Back to top ↑</a></footer>
+{projects.map((p,i)=><dialog><button class="close" aria-label="Close">×</button><small>{p.status}</small><h2>{p.title}</h2><p>{p.detail}</p>
+{i===0?<a class="button primary" href={github+'/embedded-vv-framework'}>View framework on GitHub ↗</a>:<div class="demo"><canvas width="800" height="400"></canvas><label>{i===1?'Elbow angle':'Sensor latency'} <output></output><input type="range" min="0" max={i===1?150:500} value={i===1?65:120}/></label><div class="reading"></div></div>}
+</dialog>)}
+<script src="../main.js"></script>
+</body></html>
