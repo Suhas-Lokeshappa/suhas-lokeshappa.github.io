@@ -1,0 +1,41 @@
+name: Profile check
+on:
+  schedule:
+    - cron: '14 8,19 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+concurrency: portfolio-profile
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Compare private snapshots in memory
+        id: profile
+        env:
+          LINKEDIN_TOKEN: ${{ secrets.LINKEDIN_TOKEN }}
+          PROFILE_KEY: ${{ secrets.PROFILE_KEY }}
+          LINKEDIN_VERSION: ${{ vars.LINKEDIN_VERSION || '202312' }}
+        run: node scripts/profile-check.mjs
+      - name: Request review without publishing profile details
+        if: steps.profile.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --assignee "$GITHUB_REPOSITORY_OWNER" --title 'Review portfolio credentials and experience' --body 'A profile change was detected. Compare your LinkedIn roles and certifications against src/profile.json before publishing any changes. Keep private details out of this public issue.'
+      - name: Store only keyed comparison values
+        run: |
+          git add .github/profile-state.json
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Update profile comparison state'
+            git pull --rebase origin main
+            git push
+          fi
+      - if: steps.profile.outputs.pending == 'true'
+        run: echo "::warning::LinkedIn snapshot pending. The next check will retry."
