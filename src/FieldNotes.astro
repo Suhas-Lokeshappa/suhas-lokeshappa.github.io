@@ -1,0 +1,81 @@
+---
+const photos = [
+  'Two oscilloscopes and development boards at the Rohde & Schwarz booth. Look for the pizza drawn on the left screen.',
+  'Robert Jeutter on tracing a small code change back to requirements, risks and tests.',
+  'Thomas Leyrer presenting a hardware-in-the-loop use case at WERK1.',
+  'A closer look at the six ingredients in the demo, including open-source tools, real-time models and standard hardware.',
+  'Wolfgang Freese introducing co-simulation of microcontroller software and electrical circuits.',
+  'The Munich Embedded event banner at WERK1.'
+]
+const base = import.meta.env.BASE_URL.replace(/\/$/,'')
+---
+<section class="wrap" id="field-notes">
+  <h2><em>05 /</em> Engineering Field Notes</h2>
+  <div class="report">
+    <div class="album">
+      <a class="photo" href={base+'/munich/1.jpg'} aria-label="Open full-size photo">
+        <img src={base+'/munich/1.jpg'} alt={photos[0]} loading="lazy"/>
+      </a>
+      <div class="strip">
+        {photos.map((caption,i)=><a href={base+'/munich/'+(i+1)+'.jpg'} aria-label={'Photo '+(i+1)+'. '+caption} aria-current={i===0?'true':'false'}>
+          <img src={base+'/munich/'+(i+1)+'.jpg'} loading="lazy" alt="" data-caption={caption}/>
+        </a>)}
+      </div>
+      <p aria-live="polite">1 / 6 · {photos[0]}</p>
+    </div>
+    <div>
+      <small>Munich Embedded · WERK1</small>
+      <h3>What changed when I edited three lines?</h3>
+      <p>Robert Jeutter’s talk brought me back to a familiar moment in validation. A developer makes a small change. Which tests do we need to rerun? I start by tracing the change to the requirements and asking which other functions depend on that behavior.</p>
+      <h4>A smaller HiL bench</h4>
+      <p>Thomas Leyrer from Texas Instruments showed how AI can help generate plant models and interfaces for a hardware-in-the-loop setup. A standard microcontroller runs the model. The part I’d check first is whether it reproduces the timing of the physical system.</p>
+      <h4>Testing the circuit and firmware together</h4>
+      <p>Wolfgang Freese from Modelwise showed how to simulate a circuit alongside its firmware. That lets you ask a concrete safety question. If a component fails, does the software detect it in time?</p>
+      <h4>Real boards in the cloud</h4>
+      <p>I also checked out OnMCU, which lets engineers test firmware remotely on physical microcontroller boards. At the Rohde &amp; Schwarz booth, someone had drawn a pizza on an oscilloscope.</p>
+      <a class="textlink" href="https://lnkd.in/p/dN3sa-AT">My original LinkedIn post ↗</a>
+    </div>
+  </div>
+  <aside>
+    <div><small>Industry video · congatec</small>
+    <h3>Embedded AI on a COM Express module</h3>
+    <p>Presenters from congatec and AMD introduce the conga-TCRP1 module and its AMD Ryzen AI Embedded P100 processor for industrial edge applications.</p></div>
+    <a class="button" href="https://www.linkedin.com/feed/update/urn:li:activity:7467439464978591745/">Watch on LinkedIn ↗</a>
+  </aside>
+</section>
+<script>
+  const album = document.querySelector('.album')!
+  const main = album.querySelector<HTMLAnchorElement>('.photo')!
+  const items = album.querySelectorAll<HTMLAnchorElement>('.strip a')
+  items.forEach((item,index)=>{
+    item.addEventListener('click',event=>{
+      if(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return
+      event.preventDefault()
+      const caption = item.querySelector('img')!.dataset.caption!
+      items.forEach(link=>link.setAttribute('aria-current',String(link===item)))
+      main.href=item.href
+      const image=main.querySelector('img')!
+      image.src=item.href
+      image.alt=caption
+      album.querySelector('p')!.textContent=(index+1)+' / '+items.length+' · '+caption
+    })
+  })
+</script>
+<style>
+.report{display:grid;grid-template-columns:42% 1fr;gap:6%;align-items:start}
+.photo,.strip a{display:block;overflow:hidden;border-radius:10px}
+.photo{background:#1b2226;cursor:zoom-in}
+.photo img{display:block;width:100%;aspect-ratio:4/5;object-fit:contain}
+.strip{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:14px 3px}
+.strip a{border-radius:5px}
+.strip img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.strip a[aria-current=true],.strip a:hover{outline:2px solid #ed5917;outline-offset:2px}
+p{font-size:16px;margin:7px 0 16px}
+.album p{font-size:14px;min-height:4.8em}
+h4{font-size:18px;margin:20px 0 0}
+.report h3{font-size:clamp(23px,2vw,30px)}
+aside{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:26px 30px;background:#edeee8;border-radius:12px;margin-top:32px}
+aside p{margin-bottom:0}
+.button{flex-shrink:0}
+@media(max-width:760px){.report{display:flex;flex-direction:column;gap:10px}.album{width:100%}aside{align-items:flex-start;flex-direction:column;padding:22px}}
+</style>
