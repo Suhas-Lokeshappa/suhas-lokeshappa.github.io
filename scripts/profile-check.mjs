@@ -34,6 +34,9 @@ async function check(domain){
     if(!paging?.links?.some(link=>link.rel==='next')){
       if(!elements.length&&!rows.length&&!old[domain]){console.log(domain+' snapshot has no data yet');return false}
       console.log(domain+' schema: '+(!rows.length?'empty':rows.some(row=>visibilityFields(row))?'inspect visibility metadata':'no visibility fields'))
+      const allowed=/^(company( name)?|title|position title|started on|start date|finished on|end date|name|certification name|authority|issuer|issuing organization|issued on|issue date|date|organization)$/i
+      const keys=[...new Set(rows.flatMap(r=>Object.keys(r)))].filter(k=>allowed.test(k))
+      console.log(domain+' fields: '+keys.map(k=>k+'='+[...new Set(rows.map(r=>String(r[k]??'').replace(/[A-Za-z]+/g,'X').replace(/\\d/g,'9')).filter(v=>/^[X9. /-]{1,14}$/.test(v)&&v.includes('9')&&/date| on/i.test(k)))].join('|')).join(', '))
       state[domain]=createHmac('sha256',PROFILE_KEY).update(JSON.stringify([domain,stable(rows)])).digest('hex')
       console.log(domain+' snapshot checked')
       return true
