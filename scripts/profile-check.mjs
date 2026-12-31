@@ -6,6 +6,16 @@ const old=existsSync(file)?JSON.parse(readFileSync(file,'utf8')):{}
 const state={...old}
 const stable=value=>Array.isArray(value)?value.map(stable).sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b))):
   value && typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(k=>[k,stable(value[k])])):value
+// Report only fixed schema categories, never field contents or private key names.
+function visibilityFields(value,found=new Set()){
+  if(value && typeof value==='object'){
+    for(const [key,child] of Object.entries(value)){
+      if(/visib|public|audience|privacy|display|permission|accessLevel/i.test(key))found.add('visibility-related')
+      visibilityFields(child,found)
+    }
+  }
+  return found.size>0
+}
 async function check(domain){
   const rows=[]
   for(let page=0;page<50;page++){
@@ -19,9 +29,11 @@ async function check(domain){
     for(const element of elements){
       if(element.snapshotDomain!==domain||!Array.isArray(element.snapshotData))throw Error()
       rows.push(...element.snapshotData)
+      if(visibilityFields(element))console.log(domain+' visibility-related metadata detected')
     }
     if(!paging?.links?.some(link=>link.rel==='next')){
       if(!elements.length&&!rows.length&&!old[domain]){console.log(domain+' snapshot has no data yet');return false}
+      console.log(domain+' schema: '+(!rows.length?'empty':rows.some(row=>visibilityFields(row))?'inspect visibility metadata':'no visibility fields'))
       state[domain]=createHmac('sha256',PROFILE_KEY).update(JSON.stringify([domain,stable(rows)])).digest('hex')
       console.log(domain+' snapshot checked')
       return true
