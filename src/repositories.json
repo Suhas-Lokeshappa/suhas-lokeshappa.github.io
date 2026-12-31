@@ -12,5 +12,19 @@
       "2026-12-31": 10
     },
     "lastCommit": "2026-12-31"
+  },
+  {
+    "name": "skyguard",
+    "description": "Model-Based Systems Engineering and Runtime Assurance of an Aerial Physical AI System",
+    "readme": "",
+    "url": "https://github.com/Suhas-Lokeshappa/skyguard",
+    "date": "2026-12-25",
+    "archived": false,
+    "progress": "",
+    "events": [],
+    "days": {
+      "2026-12-25": 1
+    },
+    "lastCommit": "2026-12-25"
   }
 ]
