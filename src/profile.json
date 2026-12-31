@@ -1,0 +1,40 @@
+{
+  "linkedin":"https://www.linkedin.com/in/suhaslokeshappa/",
+  "roles":[
+    {
+      "company":"congatec GmbH",
+      "role":"Software Qualification Engineer · Working student",
+      "location":"Ravensburg, Germany",
+      "dates":"Mar 2026 – Present",
+      "title":"Testing isolation in a real-time hypervisor",
+      "summary":"I test a bare-metal hypervisor on Intel and AMD x86 platforms. The central question is whether each partition stays isolated and meets its timing requirements while different operating systems run side by side.",
+      "detail":"I run requirements-based and exploratory tests across Linux, Windows, RTOS and bare-metal environments. I automate regression runs with Python, Bash and Jenkins, trace failures back to requirements and work with developers to verify fixes before release."
+    },
+    {
+      "company":"L&T Technology Services",
+      "role":"Embedded Systems Test & Validation Engineer",
+      "location":"India",
+      "dates":"Aug 2021 – Aug 2025",
+      "title":"Automating automotive ECU validation",
+      "summary":"I worked on battery management, AUTOSAR diagnostics and drivetrain controllers. Across these programs, I delivered over 500 hardware-in-the-loop tests and automated 80–90% of test execution.",
+      "detail":"I used Vector vTESTstudio, Python and CAPL to automate test sequences, with CANoe and dSPACE SCALEXIO on the bench. I led a team of seven or more engineers on battery controller testing and coordinated coverage reviews across teams."
+    },
+    {
+      "company":"Panasonic Industrial Devices Europe",
+      "role":"Onsite Lead Engineer · L&T assignment",
+      "location":"Lüneburg, Germany",
+      "dates":"Oct 2023 – Oct 2024",
+      "title":"Building a battery management test bench",
+      "summary":"During my year onsite with Panasonic, I built and maintained hardware-in-the-loop and battery-level benches to validate a complete battery management unit.",
+      "detail":"I checked cell-monitor communication over SPI and isoSPI and traced CAN traffic to diagnose integration failures. I automated ECU flashing and diagnostic checks in Python and CAPL, and led a cross-site team through test execution, defect analysis and release reporting."
+    }
+  ],
+  "skills":[
+    ["Test automation","Python, CAPL, Bash, C/C++, Jenkins, Git"],
+    ["Verification & safety","Hardware-in-the-loop (HiL), requirements traceability, regression testing, root-cause analysis, ISO 26262, ASPICE"],
+    ["Real-time platforms","Type-1 hypervisors, RTOS, bare metal, Linux, Windows, Intel and AMD x86"],
+    ["Automotive systems","Battery management, drivetrain control, CAN, UDS, SPI, isoSPI, AUTOSAR DEM/DCM"],
+    ["Test equipment & tools","CANoe, vTESTstudio, vFlash, VT System, dSPACE SCALEXIO, AutomationDesk, ControlDesk, INCA"],
+    ["Certifications","ISTQB Advanced Test Analyst, ISTQB Foundation Level, IREB CPRE Foundation Level, JLPT N5"]
+  ]
+}
