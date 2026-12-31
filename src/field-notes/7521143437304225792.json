@@ -1,0 +1,47 @@
+{
+  "id": "7521143437304225792",
+  "topic": "Munich Embedded · WERK1",
+  "title": "What changed when I edited three lines?",
+  "intro": "Robert Jeutter’s talk brought me back to a familiar moment in validation. A developer makes a small change. Which tests do we need to rerun? I start by tracing the change to the requirements and asking which other functions depend on that behavior.",
+  "takeaways": [
+    {
+      "heading": "A smaller HiL bench",
+      "body": "Thomas Leyrer from Texas Instruments showed how AI can help generate plant models and interfaces for a hardware-in-the-loop setup. A standard microcontroller runs the model. The part I’d check first is whether it reproduces the timing of the physical system."
+    },
+    {
+      "heading": "Testing the circuit and firmware together",
+      "body": "Wolfgang Freese from Modelwise showed how to simulate a circuit alongside its firmware. That lets you ask a concrete safety question. If a component fails, does the software detect it in time?"
+    },
+    {
+      "heading": "Real boards in the cloud",
+      "body": "I also checked out OnMCU, which lets engineers test firmware remotely on physical microcontroller boards. At the Rohde & Schwarz booth, someone had drawn a pizza on an oscilloscope."
+    }
+  ],
+  "photos": [
+    {
+      "file": "1.jpg",
+      "caption": "Two oscilloscopes and development boards at the Rohde & Schwarz booth. Look for the pizza drawn on the left screen."
+    },
+    {
+      "file": "2.jpg",
+      "caption": "Robert Jeutter on tracing a small code change back to requirements, risks and tests."
+    },
+    {
+      "file": "3.jpg",
+      "caption": "Thomas Leyrer presenting a hardware-in-the-loop use case at WERK1."
+    },
+    {
+      "file": "4.jpg",
+      "caption": "A closer look at the six ingredients in the demo, including open-source tools, real-time models and standard hardware."
+    },
+    {
+      "file": "5.jpg",
+      "caption": "Wolfgang Freese introducing co-simulation of microcontroller software and electrical circuits."
+    },
+    {
+      "file": "6.jpg",
+      "caption": "The Munich Embedded event banner at WERK1."
+    }
+  ],
+  "video": false
+}

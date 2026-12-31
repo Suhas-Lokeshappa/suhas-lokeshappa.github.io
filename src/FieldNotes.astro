@@ -1,41 +1,33 @@
 ---
-const photos = [
-  'Two oscilloscopes and development boards at the Rohde & Schwarz booth. Look for the pizza drawn on the left screen.',
-  'Robert Jeutter on tracing a small code change back to requirements, risks and tests.',
-  'Thomas Leyrer presenting a hardware-in-the-loop use case at WERK1.',
-  'A closer look at the six ingredients in the demo, including open-source tools, real-time models and standard hardware.',
-  'Wolfgang Freese introducing co-simulation of microcontroller software and electrical circuits.',
-  'The Munich Embedded event banner at WERK1.'
-]
+import {fieldFeed} from './field-feed.mjs'
+const notes=fieldFeed(import.meta.glob('./field-notes/*.json',{eager:true,import:'default'}))
 const base = import.meta.env.BASE_URL.replace(/\/$/,'')
 ---
 <section class="wrap" id="field-notes">
   <h2><em>05 /</em> Engineering Field Notes</h2>
-  <div class="report">
-    <div class="album">
-      <a class="photo" href={base+'/munich/1.jpg'} aria-label="Open full-size photo">
-        <img src={base+'/munich/1.jpg'} alt={photos[0]} loading="lazy"/>
-      </a>
-      <div class="strip">
-        {photos.map((caption,i)=><a href={base+'/munich/'+(i+1)+'.jpg'} aria-label={'Photo '+(i+1)+'. '+caption} aria-current={i===0?'true':'false'}>
-          <img src={base+'/munich/'+(i+1)+'.jpg'} loading="lazy" alt="" data-caption={caption}/>
-        </a>)}
+  {notes.map(note=>
+    <article id={'post-'+note.id} class:list={['report', {plain:!note.photos.length}]}>
+      {note.photos.length>0 && <div class="album">
+        <a class="photo" href={base+'/'+note.photos[0].path} aria-label="Open full-size photo">
+          <img src={base+'/'+note.photos[0].path} alt={note.photos[0].caption} loading="lazy"/>
+        </a>
+        {note.photos.length>1 && <div class="strip">
+          {note.photos.map((photo,i)=><a href={base+'/'+photo.path} aria-label={'Photo '+(i+1)+'. '+photo.caption} aria-current={i===0?'true':'false'}>
+            <img src={base+'/'+photo.path} loading="lazy" alt="" data-caption={photo.caption}/>
+          </a>)}
+        </div>}
+        <p aria-live="polite">1 / {note.photos.length} · {note.photos[0].caption}</p>
+      </div>}
+      <div>
+        <small>{note.topic}</small>
+        <h3>{note.title}</h3>
+        <p>{note.intro}</p>
+        {note.takeaways.map(t=><div><h4>{t.heading}</h4><p>{t.body}</p></div>)}
+        {note.clip && <video controls playsinline preload="none" src={base+'/'+note.clip} aria-label={note.title}></video>}
+        <a class="textlink" href={note.source}>{note.video?'Watch the video on LinkedIn ↗':'My original LinkedIn post ↗'}</a>
       </div>
-      <p aria-live="polite">1 / 6 · {photos[0]}</p>
-    </div>
-    <div>
-      <small>Munich Embedded · WERK1</small>
-      <h3>What changed when I edited three lines?</h3>
-      <p>Robert Jeutter’s talk brought me back to a familiar moment in validation. A developer makes a small change. Which tests do we need to rerun? I start by tracing the change to the requirements and asking which other functions depend on that behavior.</p>
-      <h4>A smaller HiL bench</h4>
-      <p>Thomas Leyrer from Texas Instruments showed how AI can help generate plant models and interfaces for a hardware-in-the-loop setup. A standard microcontroller runs the model. The part I’d check first is whether it reproduces the timing of the physical system.</p>
-      <h4>Testing the circuit and firmware together</h4>
-      <p>Wolfgang Freese from Modelwise showed how to simulate a circuit alongside its firmware. That lets you ask a concrete safety question. If a component fails, does the software detect it in time?</p>
-      <h4>Real boards in the cloud</h4>
-      <p>I also checked out OnMCU, which lets engineers test firmware remotely on physical microcontroller boards. At the Rohde &amp; Schwarz booth, someone had drawn a pizza on an oscilloscope.</p>
-      <a class="textlink" href="https://lnkd.in/p/dN3sa-AT">My original LinkedIn post ↗</a>
-    </div>
-  </div>
+    </article>
+  )}
   <aside>
     <div><small>Industry video · congatec</small>
     <h3>Embedded AI on a COM Express module</h3>
@@ -44,7 +36,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/,'')
   </aside>
 </section>
 <script>
-  const album = document.querySelector('.album')!
+  document.querySelectorAll('.album').forEach(album=>{
   const main = album.querySelector<HTMLAnchorElement>('.photo')!
   const items = album.querySelectorAll<HTMLAnchorElement>('.strip a')
   items.forEach((item,index)=>{
@@ -60,8 +52,14 @@ const base = import.meta.env.BASE_URL.replace(/\/$/,'')
       album.querySelector('p')!.textContent=(index+1)+' / '+items.length+' · '+caption
     })
   })
+  })
 </script>
 <style>
+.report+.report{margin-top:42px;padding-top:42px;border-top:1px solid var(--line)}
+.report.plain{display:block;max-width:760px}
+.report{overflow-wrap:anywhere;scroll-margin-top:24px}
+video{width:100%;max-height:520px;display:block;margin:16px 0}
+
 .report{display:grid;grid-template-columns:42% 1fr;gap:6%;align-items:start}
 .photo,.strip a{display:block;overflow:hidden;border-radius:10px}
 .photo{background:#1b2226;cursor:zoom-in}
