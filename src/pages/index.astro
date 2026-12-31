@@ -76,6 +76,7 @@ const notes=[
 {resources.length>0 && <section class="wrap feed" id="resources"><h2>Resources</h2>
 {resources.map(r=><article><h3><a href={r.url}>{r.title} ↗</a></h3><p>{r.reason}</p></article>)}</section>}
 <section class="wrap" id="about"><h2><em>05 /</em> About</h2>
+<div class="headshot"><img src={base+"/suhas-lokeshappa.jpg"} width="400" height="400" alt="Suhas Lokeshappa" /></div>
 <p>I’m Suhas Lokeshappa, based in Weingarten, Germany. I spent four years testing automotive software at L&amp;T Technology Services, including a year in Lüneburg leading battery management validation onsite.</p>
 <p>I’m pursuing an M.Eng. in Electrical Engineering &amp; Embedded Systems at Ravensburg-Weingarten University of Applied Sciences while working at congatec. I earned my bachelor’s in Electronics &amp; Instrumentation Engineering at JSS Science and Technology University in 2021.</p>
 <div class="actions"><a href={profile.linkedin} class="button primary">LinkedIn ↗</a><a href={resume} download class="button">Résumé ↓</a><a href={github} class="textlink">GitHub ↗</a></div></section>

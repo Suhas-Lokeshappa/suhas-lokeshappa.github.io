@@ -99,3 +99,7 @@ section{padding:40px 0}.heading{align-items:flex-start;flex-direction:column;gap
 #about .actions{margin-top:30px;flex-wrap:wrap}
 @media(max-width:980px){nav{gap:15px;font-size:14px}.skills{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){.job,.skills,.eyewear{grid-template-columns:1fr;gap:12px}.eyewear svg{display:none}.eyewear{padding:20px}nav{gap:0;font-size:clamp(11px,3.3vw,15px)}.job{padding:24px 0}.job h3{font-size:20px}.job summary{display:flex}}
+#about{display:flow-root}
+.headshot{float:right;width:clamp(170px,20vw,240px);aspect-ratio:1;overflow:hidden;border-radius:50%;margin:0 4% 24px 32px;outline:1px solid var(--line);outline-offset:6px}
+.headshot img{width:100%;height:auto;display:block;transform:scale(1.95) translate(-4%,1%)}
+@media(max-width:720px){.headshot{float:none;margin:0 0 30px 6px;width:154px}}
