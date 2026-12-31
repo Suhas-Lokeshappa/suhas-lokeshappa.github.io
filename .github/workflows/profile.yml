@@ -38,4 +38,6 @@ jobs:
             git push
           fi
       - if: steps.profile.outputs.pending == 'true'
-        run: echo "::warning::LinkedIn snapshot pending. The next check will retry."
+        run: |
+          echo "::error::LinkedIn snapshot pending. The next check will retry."
+          exit 1

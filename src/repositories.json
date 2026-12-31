@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "name": "embedded-vv-framework",
+    "description": "Python-based modular V&V automation framework for embedded and distributed software systems.",
+    "readme": "Develop a modular, scalable and domain-independent Verification and Validation automation framework for embedded and distributed software systems.",
+    "url": "https://github.com/Suhas-Lokeshappa/embedded-vv-framework",
+    "date": "2026-12-31",
+    "archived": false,
+    "progress": "Stage 0: Project initiation and environment setup.",
+    "events": [],
+    "days": {
+      "2026-12-31": 10
+    },
+    "lastCommit": "2026-12-31"
+  }
+]

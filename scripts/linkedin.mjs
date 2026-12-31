@@ -55,7 +55,7 @@ async function photo(m) {
 
 async function run(){
   const {LINKEDIN_TOKEN,LINKEDIN_VERSION='202312',LINKEDIN_MODE}=process.env
-  if(!LINKEDIN_TOKEN){console.log('LinkedIn sync inactive. No token configured.');return}
+  if(!LINKEDIN_TOKEN)throw Error('Missing LinkedIn credentials')
   let cursor=Date.now()-7*86400000
   const candidates=new Map()
   let complete=false

@@ -53,10 +53,12 @@ jobs:
         run: |
           if [ -n "$(git status --porcelain -- src/field-notes public/field-notes)" ]; then exit 1; fi
       - run: node scripts/test-linkedin.mjs
+      - run: node scripts/test-activity.mjs && node scripts/test-field-feed.mjs
       - run: pnpm install --frozen-lockfile
       - name: Update portfolio data
         if: github.event_name != 'push'
         env:
+          GH_TOKEN: ${{ github.token }}
           TITLE: ${{ inputs.title }}
           LINK: ${{ inputs.link }}
           REASON: ${{ inputs.reason }}
@@ -71,10 +73,11 @@ jobs:
       - name: Save validated updates
         if: github.event_name != 'push'
         run: |
-          git add src/repositories.json src/resources.json src/field-notes
+          git add src/calendar-week.json src/repositories.json src/resources.json src/field-notes
           if [ -d public/field-notes ]; then git add public/field-notes; fi
           if ! git diff --cached --quiet; then
             git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh portfolio content'
+            git pull --rebase origin main
             git push
           fi
       - uses: actions/configure-pages@v5

@@ -8,7 +8,7 @@ Edit the three featured entries in src/projects.json. They correspond in order t
 
 ## Automatic publishing
 
-Pushes to main deploy via Actions. Daily at 06:27 UTC, the Portfolio workflow checks public, nonempty original repositories. It excludes this site, the profile README and the featured V&V repository. New entries use the GitHub description or README excerpt. Edit src/repositories.json to refine text. Existing summaries stay unchanged. Removed or newly private repositories drop from the list on the next successful sync. Previously public data may persist in Git history.
+Pushes to main deploy via Actions. At 06:27 and 17:27 UTC the Portfolio workflow refreshes public nonempty original projects, including the featured framework. It excludes the site, profile README and forks. Descriptions, README status headings, public releases, closed milestones and default-branch commit counts are regenerated from GitHub. The activity panel features up to three unarchived projects with owner commits in the past 90 days. The calendar rolls weekly. Previously public data may persist in Git history.
 
 [Run Portfolio](https://github.com/Suhas-Lokeshappa/suhas-lokeshappa.github.io/actions/workflows/pages.yml) on main with blank fields for an immediate sync. To add a resource, supply its title, public HTTPS URL and your recommendation. Inputs and workflow logs are public. Use only trusted public links. A failed link check, duplicate or failed build stops publication. The Resources section appears with its first entry. Check the Actions run summary for changes.
 
@@ -19,3 +19,9 @@ GitHub Actions checks LinkedIn at 06:27 and 17:27 UTC using the LINKEDIN_TOKEN r
 Each post has a single src/field-notes/ACTIVITY_ID.json matching the Munich example. Use the 19-digit activity ID as a string. Higher IDs appear first. Put new media in public/field-notes/ACTIVITY_ID/ and reference only the filename. Use a photos array (empty if needed), video true for video posts and optional clip for a local MP4. The source link is generated from the ID. The original Munich entry retains its existing photo folder and share link. Video links may require LinkedIn sign-in.
 
 Test with node scripts/test-field-feed.mjs and pnpm build. Published notes are independent copies. Editing or deleting a LinkedIn post does not change the website.
+
+## Cloud monitoring
+
+Profile check compares LinkedIn POSITIONS and CERTIFICATIONS snapshots twice daily. The raw responses stay in memory. Only keyed fingerprints are stored in .github/profile-state.json. A difference opens a generic assigned review issue. Review src/profile.json before publishing any personal details. Rotating PROFILE_KEY causes a fresh comparison.
+
+Portfolio health checks after each workflow and daily for failures, missed checks (36 hours) and the 14-day token renewal window. Alerts use public GitHub issues assigned to the repository owner and close on recovery. Set LINKEDIN_EXPIRES_AT to the new UTC ISO timestamp whenever replacing LINKEDIN_TOKEN. GitHub notification preferences determine email delivery. A disabled Actions service cannot monitor itself.

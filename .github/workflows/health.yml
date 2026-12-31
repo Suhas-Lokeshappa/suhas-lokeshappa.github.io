@@ -1,0 +1,27 @@
+name: Portfolio health
+on:
+  workflow_run:
+    workflows: [Portfolio, Profile check]
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: '41 10 * * *'
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+  issues: write
+concurrency: portfolio-health
+jobs:
+  health:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - run: node scripts/health.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LINKEDIN_EXPIRES_AT: ${{ vars.LINKEDIN_EXPIRES_AT }}

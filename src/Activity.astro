@@ -1,0 +1,67 @@
+---
+import week from './calendar-week.json'
+import repos from './repositories.json'
+const day=86400000
+const now=new Date()
+const today=now.toISOString().slice(0,10)
+const start=Date.parse(week)-25*7*day
+const cells=Array.from({length:182},(_,i)=>{
+  const d=new Date(start+i*day)
+  const date=d.toISOString().slice(0,10)
+  const count=repos.reduce((n,r)=>n+(r.days[date]||0),0)
+  return {date,count,label:d.getUTCDate()<=7?d.toLocaleString('en',{month:'short',timeZone:'UTC'}):''}
+}).filter(c=>c.date<=today)
+const total=cells.reduce((n,c)=>n+c.count,0)
+const active=repos.filter(r=>!r.archived&&r.lastCommit&&Date.parse(today)-Date.parse(r.lastCommit)<=90*day)
+const events=repos.flatMap(r=>r.events.map(e=>({...e,project:r.name}))).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8)
+---
+<div id="activity">
+  <small>GitHub · Public projects</small>
+  <h3>Currently building</h3>
+  {active.length===0 && <p>No public project commits in the past 90 days.</p>}
+  {active.slice(0,3).map(r=><article>
+    <a class="textlink" href={r.url}>{r.name} ↗</a>
+    <p>{r.description}</p>
+    {r.progress && <p>{r.progress}</p>}
+    <a class="date" href={r.url+'/commits'}>Last commit · {r.lastCommit} ↗</a>
+  </article>)}
+  <div class="history">
+    <div>
+      <h3>Engineering activity</h3>
+      <p>{total} {total===1?'commit':'commits'} · 26 weeks</p>
+      <div class="months" aria-hidden="true">{cells.filter((_,i)=>i%7===0).map(c=><span>{c.label}</span>)}</div>
+      <div class="grid" role="img" aria-label="Daily commit counts. See the date list below.">
+        {cells.map(c=><span title={c.date+' · '+c.count+' commits'} data-level={Math.min(4,Math.ceil(Math.sqrt(c.count)))}></span>)}
+      </div>
+      <div class="legend">Less <i></i><i data-level="1"></i><i data-level="2"></i><i data-level="3"></i><i data-level="4"></i> More</div>
+      <details><summary>Commit counts by date</summary>
+        <p>My commits on the default branches of my public projects, by UTC date. Forks, this website and my profile repository are excluded.</p>
+        {cells.filter(c=>c.count).reverse().map(c=><div class="date">{c.date} · {c.count}</div>)}
+      </details>
+    </div>
+    <div id="releases"><h3>Releases &amp; milestones</h3>
+      {events.length===0&&<p>No published releases or closed milestones yet.</p>}
+      {events.map(e=><article><small>{e.kind} · {e.date}</small><p><a class="textlink" href={e.url}>{e.title} ↗</a><br/>{e.project}</p></article>)}
+    </div>
+  </div>
+  {repos.filter(r=>!active.slice(0,3).includes(r)).map(r=><article><a class="textlink" href={r.url}>{r.name} ↗</a><p>{r.description}</p>{r.progress&&<p>{r.progress}</p>}</article>)}
+</div>
+<style>
+#activity{margin-top:42px;overflow-wrap:anywhere;scroll-margin-top:24px}
+#activity>h3{font-size:30px}
+article{border-top:1px solid var(--line);margin-top:18px;padding:20px 0 0}
+p{font-size:16px;margin:9px 0}
+.date,.legend,.months{font:12px var(--mono);color:#545551}
+.history{display:grid;grid-template-columns:1.55fr 1fr;gap:40px;margin-top:28px;padding:28px;background:white;border:1px solid var(--line);border-radius:12px}
+.grid,.months{display:grid;grid-template-columns:repeat(26,1fr);gap:clamp(2px,.25vw,4px)}
+.grid{grid-template-rows:repeat(7,auto);grid-auto-flow:column}
+.months{margin:18px 0 6px}
+.months span{white-space:nowrap;min-width:0}
+.months span:last-child{text-align:right;direction:rtl}
+.grid span,i{aspect-ratio:1;border-radius:20%}.grid span[data-level="0"],i:first-child{background:#eeeee9}
+[data-level="1"]{background:#ffcfac}[data-level="2"]{background:#ff9b59}[data-level="3"]{background:#fa601c}[data-level="4"]{background:#a33709}
+.legend{display:flex;align-items:center;justify-content:end;gap:5px;margin:10px 0}
+i{width:12px}
+summary{font-size:15px;display:flex;padding:14px 0}
+@media(max-width:760px){.history{grid-template-columns:minmax(0,1fr);padding:16px;gap:16px}.months{font-size:10px}}
+</style>
