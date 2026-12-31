@@ -46,7 +46,7 @@ jobs:
         env:
           LINKEDIN_TOKEN: ${{ secrets.LINKEDIN_TOKEN }}
           LINKEDIN_MODE: ${{ vars.LINKEDIN_MODE }}
-          LINKEDIN_VERSION: ${{ vars.LINKEDIN_VERSION || '202611' }}
+          LINKEDIN_VERSION: ${{ vars.LINKEDIN_VERSION || '202312' }}
         run: node scripts/linkedin.mjs
       - name: Prevent incomplete imports
         if: steps.linkedin.outcome == 'failure'

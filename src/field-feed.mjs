@@ -18,7 +18,9 @@ export function fieldFeed(files) {
       check(existsSync('public/'+relative), 'Missing '+relative)
       return relative
     }
-    return {...n, source:n.id==='7521143437304225792'?'https://lnkd.in/p/dN3sa-AT':'https://www.linkedin.com/feed/update/urn:li:activity:'+n.id+'/',
+    const urnType=n.urnType??'activity'
+    check(['activity','share','ugcPost'].includes(urnType),'Invalid LinkedIn identifier type')
+    return {...n, source:n.id==='7521143437304225792'?'https://lnkd.in/p/dN3sa-AT':'https://www.linkedin.com/feed/update/urn:li:'+urnType+':'+n.id+'/',
       photos:n.photos.map(p=>({...p,path:media(p.file,/^[\w-]+\.(jpg|jpeg|png|webp)$/)})),
       clip:n.clip ? media(n.clip,/^[\w-]+\.mp4$/) : null}
   })

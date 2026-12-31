@@ -9,3 +9,10 @@ for(const patch of [{visibility:'CONNECTIONS'},{visibility:null},{reshareContext
 for(const patch of [{actor:'another'},{resourceName:'messages'},{method:'DELETE'}])
   assert.equal(extract({...event,...patch}),undefined)
 console.log('LinkedIn filters passed')
+const ugc={author:owner,id:'urn:li:share:8000000000000000001',lifecycleState:'PUBLISHED',
+ visibility:{'com.linkedin.ugc.MemberNetworkVisibility':'PUBLIC'},
+ specificContent:{'com.linkedin.ugc.ShareContent':{shareMediaCategory:'IMAGE',shareCommentary:{text:p.commentary},media:[{media:'urn:li:digitalmediaAsset:example'}]}}}
+const entry=extract({...event,resourceName:'ugcPosts',processedActivity:ugc})
+assert.equal(entry.note.urnType,'share')
+assert.equal(entry.images.length,1)
+assert.equal(extract({...event,processedActivity:{...ugc,visibility:{}}}),undefined)

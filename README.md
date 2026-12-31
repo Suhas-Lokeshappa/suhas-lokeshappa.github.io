@@ -14,7 +14,7 @@ Pushes to main deploy via Actions. Daily at 06:27 UTC, the Portfolio workflow ch
 
 ## Engineering Field Notes
 
-The local LinkedIn monitor checks Suhas Lokeshappa's original public engineering posts. It needs a connected computer, a signed-in LinkedIn browser session and GitHub push access. GitHub Pages builds the committed material independently.
+GitHub Actions checks LinkedIn at 06:27 and 17:27 UTC using the LINKEDIN_TOKEN repository secret. Set LINKEDIN_MODE to preview for read-only checks or publish for imports. LINKEDIN_VERSION defaults to 202312. Renew the secret through LinkedIn OAuth when needed. The importer examines the last seven days of changelog events, selecting public original engineering posts by keyword. It excerpts sentences, copies supported images when provided and links to video posts. Test filters with node scripts/test-linkedin.mjs.
 
 Each post has a single src/field-notes/ACTIVITY_ID.json matching the Munich example. Use the 19-digit activity ID as a string. Higher IDs appear first. Put new media in public/field-notes/ACTIVITY_ID/ and reference only the filename. Use a photos array (empty if needed), video true for video posts and optional clip for a local MP4. The source link is generated from the ID. The original Munich entry retains its existing photo folder and share link. Video links may require LinkedIn sign-in.
 

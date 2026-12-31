@@ -16,8 +16,10 @@ export function extract(event) {
      p.distribution?.feedDistribution==='NONE')return
   const visibility=p.visibility?.['com.linkedin.ugc.MemberNetworkVisibility'] ?? p.visibility
   if(visibility!=='PUBLIC')return
-  const id=[p.activity,p.activityUrn,p.id,event.resourceId].map(v=>/^urn:li:activity:(\d{19})$/.exec(v)?.[1]).find(Boolean)
+  const urn=[p.activity,p.activityUrn,p.id,event.resourceId].map(v=>/^urn:li:(activity|share|ugcPost):(\d{19})$/.exec(v)).find(Boolean)
+  const id=urn?.[2]
   const share=p.specificContent?.['com.linkedin.ugc.ShareContent']
+  if(share?.shareMediaCategory==='RESHARE'||share?.shareMediaCategory==='ARTICLE' && share?.media?.some(m=>m.originalUrl?.includes('linkedin.com/posts/')))return
   const text=share?.shareCommentary?.text ?? p.commentary?.text ?? p.commentary
   if(!id || id<='7521143437304225792'||typeof text!=='string')return
   const topic=topics.find(([,pattern])=>pattern.test(text))?.[0]
@@ -30,11 +32,11 @@ export function extract(event) {
   const title=lines[0].length<=95?lines.shift():topic+' · Field note'
   const intro=lines.length>1?lines.shift(): 'An observation from my LinkedIn post.'
   const takeaways=lines.slice(0,3).map((body,i)=>({heading:i?'Observation '+(i+1):'Technical takeaway',body}))
-  return {note:{id,title,topic,intro,takeaways,photos:[],video},images}
+  return {note:{id,urnType:urn[1],title,topic,intro,takeaways,photos:[],video},images}
 }
 
 async function photo(m) {
-  const url=new URL(m.downloadUrl ?? m.originalUrl ?? m.url)
+  const url=new URL(m.downloadUrl ?? m['media~']?.downloadUrl ?? m.thumbnails?.[0]?.url ?? m.originalUrl ?? m.url)
   if(url.protocol!=='https:'||url.hostname!=='media.licdn.com'||url.port||url.username||url.password)throw Error()
   const r=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(20000)})
   if(!r.ok)throw Error()
@@ -52,23 +54,15 @@ async function photo(m) {
 }
 
 async function run(){
-  const {LINKEDIN_TOKEN,LINKEDIN_VERSION='202611',LINKEDIN_MODE}=process.env
+  const {LINKEDIN_TOKEN,LINKEDIN_VERSION='202312',LINKEDIN_MODE}=process.env
   if(!LINKEDIN_TOKEN){console.log('LinkedIn sync inactive. No token configured.');return}
   let cursor=Date.now()-7*86400000
   const candidates=new Map()
   let complete=false
-  const versions=[...new Set([LINKEDIN_VERSION,'202612','202610','202609','202608','202607','202606','202605','202604','202603','202602','202601'])]
-  let version=versions.shift()
   for(let page=0;page<100;page++){
     const url=new URL('https://api.linkedin.com/rest/memberChangeLogs')
     url.search=new URLSearchParams({q:'memberAndApplication',count:'50',startTime:String(cursor)})
-    let r
-    do {
-      r=await fetch(url,{headers:{Authorization:'Bearer '+LINKEDIN_TOKEN,'LinkedIn-Version':version,'X-Restli-Protocol-Version':'2.0.0'},redirect:'error',signal:AbortSignal.timeout(45000)})
-      if(r.status!==426 || !versions.length)break
-      await r.body?.cancel()
-      version=versions.shift()
-    } while(true)
+    const r=await fetch(url,{headers:{Authorization:'Bearer '+LINKEDIN_TOKEN,'LinkedIn-Version':LINKEDIN_VERSION,'X-Restli-Protocol-Version':'2.0.0'},redirect:'error',signal:AbortSignal.timeout(45000)})
     if(!r.ok){
       const error=await r.json().catch(()=>({}))
       console.error('LinkedIn access failed, HTTP',r.status)
@@ -76,7 +70,7 @@ async function run(){
       process.exitCode=1
       return
     }
-    if(!page)console.log('LinkedIn status:',version)
+    if(!page)console.log('LinkedIn status:',LINKEDIN_VERSION)
     const {elements}=await r.json()
     if(!Array.isArray(elements))throw Error()
     for(const event of elements){
