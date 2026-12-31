@@ -40,12 +40,18 @@ jobs:
         with:
           version: 11.25.0
       - name: Check LinkedIn field notes
+        id: linkedin
+        continue-on-error: true
         if: github.event_name != 'push' && !inputs.title && !inputs.link && !inputs.reason
         env:
           LINKEDIN_TOKEN: ${{ secrets.LINKEDIN_TOKEN }}
           LINKEDIN_MODE: ${{ vars.LINKEDIN_MODE }}
           LINKEDIN_VERSION: ${{ vars.LINKEDIN_VERSION || '202611' }}
         run: node scripts/linkedin.mjs
+      - name: Prevent incomplete imports
+        if: steps.linkedin.outcome == 'failure'
+        run: |
+          if [ -n "$(git status --porcelain -- src/field-notes public/field-notes)" ]; then exit 1; fi
       - run: node scripts/test-linkedin.mjs
       - run: pnpm install --frozen-lockfile
       - name: Update portfolio data
@@ -76,3 +82,6 @@ jobs:
         with:
           path: dist
       - uses: actions/deploy-pages@v4
+      - name: Report LinkedIn sync failure after deploying independent changes
+        if: steps.linkedin.outcome == 'failure'
+        run: exit 1

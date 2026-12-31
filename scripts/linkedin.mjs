@@ -57,11 +57,26 @@ async function run(){
   let cursor=Date.now()-7*86400000
   const candidates=new Map()
   let complete=false
+  const versions=[...new Set([LINKEDIN_VERSION,'202612','202610','202609','202608','202607','202606','202605','202604','202603','202602','202601'])]
+  let version=versions.shift()
   for(let page=0;page<100;page++){
     const url=new URL('https://api.linkedin.com/rest/memberChangeLogs')
     url.search=new URLSearchParams({q:'memberAndApplication',count:'50',startTime:String(cursor)})
-    const r=await fetch(url,{headers:{Authorization:'Bearer '+LINKEDIN_TOKEN,'LinkedIn-Version':LINKEDIN_VERSION},redirect:'error',signal:AbortSignal.timeout(45000)})
-    if(!r.ok){console.error('LinkedIn access failed, HTTP',r.status);process.exitCode=1;return}
+    let r
+    do {
+      r=await fetch(url,{headers:{Authorization:'Bearer '+LINKEDIN_TOKEN,'LinkedIn-Version':version,'X-Restli-Protocol-Version':'2.0.0'},redirect:'error',signal:AbortSignal.timeout(45000)})
+      if(r.status!==426 || !versions.length)break
+      await r.body?.cancel()
+      version=versions.shift()
+    } while(true)
+    if(!r.ok){
+      const error=await r.json().catch(()=>({}))
+      console.error('LinkedIn access failed, HTTP',r.status)
+      if(/^[A-Z_]{3,48}$/.test(error.code))console.error('LinkedIn status:',error.code)
+      process.exitCode=1
+      return
+    }
+    if(!page)console.log('LinkedIn status:',version)
     const {elements}=await r.json()
     if(!Array.isArray(elements))throw Error()
     for(const event of elements){
