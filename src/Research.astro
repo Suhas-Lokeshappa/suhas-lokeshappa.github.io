@@ -1,0 +1,59 @@
+---
+import repos from './repositories.json'
+const repo=repos.find(r=>r.focus==='thesis')
+const latest=repo?.latest
+const lab=import.meta.env.BASE_URL.replace(/\/$/,'')+'/lab/'
+---
+<section id="thesis">
+  <small>Master’s thesis proposal · RWU Weingarten</small>
+  <h2>Performance Engineering of Heterogeneous Embedded Computing Systems</h2>
+  <p class="subtitle">An Empirical Investigation of Performance Predictability and Resource Management in Physical AI Applications</p>
+  <div class="research">
+    <div>
+      <h3>Can a robot still meet its deadline under load?</h3>
+      <p>A camera frame can wait in a queue while the GPU handles another task. Even fast object detection can then leave the controller acting on an old view of the world.</p>
+      <p>I plan to build a closed-loop robotics application on NVIDIA Jetson and test how CPU scheduling, GPU contention and shared memory bandwidth affect the time from image capture to a motion command.</p>
+      <p>The design decision is how to divide computing resources between perception and control so the robot meets its deadlines within a power budget.</p>
+    </div>
+    <div class="timing">
+      <small>Illustrative timing · Simulated example</small>
+      <h3>One frame, two workloads</h3>
+      <div class="switch" role="group" aria-label="Example computing load">
+        <button aria-pressed="true">Baseline</button><button aria-pressed="false">Shared GPU</button>
+      </div>
+      <div class="plot">
+        {['Capture','GPU wait','Inference','Control'].map((name,i)=>
+          <div class="row"><label>{name}</label><div class="track"><i style={['left:0;width:10%','left:10%;width:5%','left:15%;width:40%','left:55%;width:10%'][i]}></i></div></div>)}
+        <div class="ticks"><span>0</span><span>15 ms</span><span>20 ms</span></div>
+      </div>
+      <output aria-live="polite">13 ms · 2 ms before the deadline</output>
+      <p>Inference takes 8 ms in both examples. Only the time waiting for the GPU changes. The dashed line marks a 15 ms deadline.</p>
+    </div>
+  </div>
+  <details class="method">
+    <summary>Experimental design and performance metrics</summary>
+    <div>
+      <p><b>01 / Establish a baseline</b>Replay the same scenario using C++ and ROS 2 for sensing and control, with GPU inference in TensorRT. Timestamp each frame and its corresponding command on a common clock.</p>
+      <p><b>02 / Isolate interference</b>Introduce competing CPU, GPU and memory workloads separately, then together. Compare default scheduling with CPU affinity and workload prioritisation. Use Nsight Systems to trace CPU scheduling, CUDA kernels and memory transfers.</p>
+      <p><b>03 / Compare trade-offs</b>Report median and 99th-percentile latency, jitter, deadline misses and energy per control cycle across repeated runs. Track the age of the observation used at each control update, including when a frame is reused.</p>
+    </div>
+  </details>
+  {latest && <a class="milestone" href={latest.url}><small>{latest.kind} · {latest.date}</small>{latest.title} ↗</a>}
+  <div class="links"><a href={lab+'#latency'}>Explore sensing delay and robot motion →</a>{repo && <a href={repo.url}>Thesis on GitHub ↗</a>}</div>
+</section>
+<script>
+  const panel=document.querySelector('.timing')!
+  const bars=panel.querySelectorAll('i')
+  const buttons=panel.querySelectorAll('button')
+  buttons.forEach((button,index)=>button.onclick=()=>{
+    buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)))
+    const durations=[2,index?6:1,8,2]
+    let elapsed=0
+    bars.forEach((bar,i)=>{
+      bar.style.left=elapsed*5+'%'
+      bar.style.width=durations[i]*5+'%'
+      elapsed+=durations[i]
+    })
+    panel.querySelector('output')!.textContent=elapsed+' ms · '+Math.abs(15-elapsed)+' ms '+(elapsed>15?'past':'before')+' the deadline'
+  })
+</script>
