@@ -87,13 +87,9 @@ article{display:block}
 .gallery img,.gallery img+img{height:210px;display:block}
 .art{float:none;width:100%;margin:0 0 18px}
 .milestone{width:100%}
-.pin:before{width:19px;height:19px;font-size:16px}
-figcaption a{font-size:12px}
 }
 .visual{position:relative;display:block}
 .visual img{display:block;width:100%;height:auto;border-radius:14px}
-.visual span{position:absolute;bottom:5%;right:5%;color:#e8fffa;font:500 clamp(11px,1vw,14px) 'IBM Plex Mono',monospace}
-.visual:hover span{color:#ffa968}
 #thesis{border-top:1px solid var(--line);padding:56px 0}
 #thesis h2{max-width:930px;font-size:clamp(29px,3.8vw,52px);margin:16px 0;text-wrap:balance}
 .subtitle{font-size:clamp(17px,1.6vw,22px);max-width:820px;line-height:1.45;text-wrap:balance}

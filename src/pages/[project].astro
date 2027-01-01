@@ -1,0 +1,91 @@
+---
+import '@fontsource-variable/space-grotesk'
+import '@fontsource/ibm-plex-mono/500.css'
+import '../portfolio.css'
+import '../architecture.css'
+import repos from '../repositories.json'
+export function getStaticPaths(){
+  return ['framework','skyguard'].map(project=>({params:{project}}))
+}
+const {project}=Astro.params
+const sky=project==='skyguard'
+const base=import.meta.env.BASE_URL.replace(/\/$/,'')
+const home=base+'/'
+const title=sky?'SkyGuard':'Embedded V&V framework'
+const repo=repos.find(r=>r.focus===project)
+const latest=repo?.latest
+const nodes=sky?[
+  ['Sensor model','Timestamped observations','The simulated plant provides measurements and capture times. Preserving the capture time lets the supervisor distinguish a fresh observation from an old one delivered just now.'],
+  ['Perception','Observation to request','The autonomy layer would interpret the scene and propose a motion request. The request needs a reference to the observation it used so the supervisor can assess its age.'],
+  ['Supervisor','Check before accepting a request','The proposed runtime supervisor sits between autonomy and flight control. It checks data validity and command limits. A late observation can invalidate a request even when its numerical value is in range.'],
+  ['C++ control','From reference to actuator inputs','The planned controller combines a permitted reference with vehicle state to compute actuator inputs. The integration experiment only verified that compiled C++17 code can execute in Simulink.'],
+  ['Quadrotor','Close the loop in Simulink','The plant model would integrate vehicle dynamics and feed the resulting motion back to the sensors. The simulation makes delays and faults repeatable without a physical flight.']
+]:[
+  ['Requirement','Specify observable behaviour','SUT-FR-001 requires IDLE on initialisation. SUT-FR-006 requires an invalid command to be rejected while preserving the previous state. Those are two separate assertions.'],
+  ['pytest','Arrange, act and assert','Each case starts with a fresh controller. Establish the initial state using legal commands, send one event and compare the response and resulting state with the expected pair.'],
+  ['Target interface','Separate test logic from transport','FW-FR-003 specifies a reusable interface. Tests would send commands, read acceptance and query state through an adapter. The current unit test calls the simulated controller directly.'],
+  ['Controller','Model three states','The simulation defines IDLE, RUNNING and FAULT. Only four of twelve state and event pairs are valid. The implemented startup check verifies the initial state before any command is sent.'],
+  ['Test report','Link evidence to the requirement','The planned report associates test IDs with requirement IDs, outcomes and durations. A failed test, collection error or empty suite must return a non-zero exit code so CI cannot report a false pass.']
+]
+const initial=sky?2:1
+---
+<html lang="en">
+<head>
+  <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>{title} · Architecture | Suhas Lokeshappa</title>
+  <link rel="icon" href={base+'/chip.svg'}/>
+</head>
+<body class="case">
+<header><a class="brand" href={home} aria-label="Portfolio home">SL<span>.</span></a><a href={home+'#projects'}>← Projects</a>{repo && <a class="cv" href={repo.url}>GitHub ↗</a>}</header>
+<main>
+  <div class="lead">
+    <small>{sky?'Model-based systems engineering · Team of three':'Requirements-based verification · Python / pytest'}</small>
+    <h1>{title}</h1>
+    <p>{sky?'How can an aerial system decide whether a command still makes sense when the world has changed since the last sensor reading?':'How can one test design check both what a controller does and what it refuses to do, independently of the target hardware?'}</p>
+  </div>
+  <section class="diagram">
+    <small>{sky?'Proposed closed loop':'Target architecture'}</small>
+    <h2>{sky?'From sensing to flight control':'From requirement to evidence'}</h2>
+    <p>Select a component to inspect its role.</p>
+    <div class="flow">
+      {nodes.map(([name],i)=><button aria-pressed={i===initial?'true':'false'} aria-controls={'part'+i}><span>0{i+1}</span>{name}</button>)}
+    </div>
+    <div class="return">{sky?'↶  Feedback from vehicle dynamics to sensors':'↶  pytest compares the controller response with the requirement and generates the report'}</div>
+    <div aria-live="polite">
+      {nodes.map(([,heading,copy],i)=><div id={'part'+i} class="explain" hidden={i!==initial}><h3>{heading}</h3><p>{copy}</p></div>)}
+    </div>
+  </section>
+  <section class="experiment">
+    <div>
+      <small>{sky?'Illustrative timing model':'Interactive specification'}</small>
+      <h2>{sky?'When is a frame too old?':'Try the controller state machine'}</h2>
+      {sky?<><p>Change the processing delay to move the request across an example freshness limit. The age includes 10 ms for sensing and transport.</p>
+      <p>The 50 ms limit illustrates the decision rule. A real limit would depend on vehicle dynamics and the safety requirements. A blocked request still needs a defined fallback policy.</p></>:
+      <><p>Try START, then INJECT_FAULT, then START again. In FAULT the controller must reject another start and preserve its state. RESET permits recovery.</p>
+      <p>This browser model follows the <a href={repo?.url+'/blob/main/docs/sut-test-design.md'}>13 designed cases ↗</a>. It shows expected behaviour and does not execute the Python test suite.</p></>}
+    </div>
+    {sky?<div class="sandbox">
+      <label for="delay">Processing delay <b id="ms">25 ms</b></label>
+      <input id="delay" type="range" min="0" max="90" value="25" step="1"/>
+      <div class="gauge"><div></div></div>
+      <div class="scale"><span>0</span><span>50 ms limit</span><span>100 ms</span></div>
+      <output aria-live="polite">35 ms old · Pass freshness check</output>
+      <p id="route">Request proceeds to the remaining checks.</p>
+    </div>:<div class="sandbox">
+      <div class="states">{['IDLE','RUNNING','FAULT'].map((state,i)=><b aria-current={i===0?'true':'false'}>{state}</b>)}</div>
+      <div class="commands">{['START','STOP','INJECT_FAULT','RESET'].map(event=><button>{event}</button>)}</div>
+      <output aria-live="polite">Initialise → IDLE</output>
+      <p id="trace">TC-SUT-001 · SUT-FR-001</p>
+      <button id="restart">↺ New controller</button>
+    </div>}
+  </section>
+  <section class="evidence">
+    <h2>Implementation status</h2>
+    {sky?<p>Our team compiled a minimal C++17 S-function, generated a Simulink model and verified its output. This established integration feasibility. The flight controller, runtime supervisor and closed-loop fault tests are proposed work.</p>:
+    <p>The repository contains the simulated controller and an <a href={repo?.url+'/blob/main/tests/unit/test_controller.py'}>initialisation unit test ↗</a>. The remaining transition cases, target adapter and automated reporting are part of the design. Hardware integration lies beyond the initial release.</p>}
+    {latest && <a class="milestone" href={latest.url}><small>{latest.kind} · {latest.date}</small>{latest.title} ↗</a>}
+  </section>
+</main>
+<footer><a href={home+'#projects'}>← All projects</a><a href={home+(sky?'framework':'skyguard')+'/'}>{sky?'Embedded V&V framework':'SkyGuard'} →</a></footer>
+<script src="../architecture.js"></script>
+</body></html>

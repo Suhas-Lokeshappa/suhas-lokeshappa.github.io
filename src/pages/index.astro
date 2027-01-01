@@ -16,11 +16,11 @@ const base=import.meta.env.BASE_URL.replace(/\/$/,'')
 const lab=base+'/lab/'
 const work=[
   {id:'framework',type:'Verification · Python / pytest',title:'Embedded V&V framework',
-   body:'My first unit test uses pytest to verify that the simulated controller starts in IDLE. I’m designing a common interface for sending commands and reading controller state so the same tests can run against a simulator or physical hardware.',
-   label:'Explore the code ↗'},
-  {id:'skyguard',type:'Robotics · Team project',title:'SkyGuard',
-   body:'Our three-person team verified that Simulink can execute a compiled C++17 S-function. For the quadrotor model, we plan to test how a runtime supervisor handles stale sensor data before commands reach the flight controller.',
-   label:'Project on GitHub ↗'},
+   body:'I designed 13 test cases for a simulated controller and implemented its startup check. Explore how the framework traces commands, faults and rejected transitions back to requirements.',
+  },
+  {id:'skyguard',type:'Aerial systems · Team project',title:'SkyGuard',
+   body:'Our team verified C++17 integration with Simulink. Explore the proposed quadrotor control loop and see how a runtime supervisor could prevent a stale observation from driving a command.',
+  },
 ]
 const cv=base+'/Suhas-Lokeshappa-Resume.pdf'
 ---
@@ -28,8 +28,8 @@ const cv=base+'/Suhas-Lokeshappa-Resume.pdf'
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <title>Suhas Lokeshappa — Embedded Systems, Robotics &amp; Physical AI</title>
-  <meta name="description" content="Embedded systems engineer in Germany. Real-time hypervisor testing, automotive verification and research into predictable computing for robotics."/>
+  <title>Suhas Lokeshappa — Embedded Systems &amp; Physical AI</title>
+  <meta name="description" content="Embedded systems engineer in Germany. Automotive verification, real-time hypervisors and predictable computing for physical AI in mobility, industrial automation and aerospace."/>
   <link rel="icon" href={base+'/chip.svg'}/>
   <script is:inline data-lab={lab}>
     const anchor = location.hash
@@ -49,19 +49,18 @@ const cv=base+'/Suhas-Lokeshappa-Resume.pdf'
       <small>Weingarten, Germany</small>
       <h1>Suhas<br/>Lokeshappa<span>.</span></h1>
       <h2>Embedded Systems Engineer</h2>
-      <p>{current?.employer.toLowerCase().includes("congatec") ? "I test real-time hypervisors at congatec." : "My background is in automotive verification and real-time hypervisor testing."} My goal is to become a Physical AI Systems Engineer, designing how robots share CPU and GPU resources between perception and control.</p>
+      <p>{current?.employer.toLowerCase().includes("congatec") ? "I test real-time hypervisors at congatec." : "My background is in automotive verification and real-time hypervisor testing."} I’m working towards a Physical AI Systems Engineer role, designing how vehicles, industrial machines and aircraft turn sensor data into timely, reliable action.</p>
       <div class="links"><a class="primary" href="#thesis">Explore my research ↓</a><a href={profile.linkedin}>LinkedIn ↗</a></div>
     </div>
-    <a class="visual" href={lab+'#robot'}>
-      <img src={base+'/robotics.webp'} width="1500" height="1250" fetchpriority="high" alt="Point cloud illustration of a robot arm reaching for a cube"/>
-      <span>Robot kinematics demo ↗</span>
-    </a>
+    <div class="visual">
+      <img src={base+'/physical-ai.webp'} width="1402" height="1122" fetchpriority="high" alt="Concept illustration of a humanoid with stereo cameras and an exposed computing module"/>
+    </div>
   </section>
   <Research/>
   <section id="projects">
     <h2>Engineering projects</h2>
     <div class="studies">
-      {work.map(({id,type,title,body,label})=>{
+      {work.map(({id,type,title,body})=>{
         const repo=repos.find(r=>r.focus===id)
         const latest=repo?.latest
         return <article id={id}>
@@ -79,8 +78,7 @@ const cv=base+'/Suhas-Lokeshappa-Resume.pdf'
           <small>{type}</small><h3>{title}</h3>
           <p>{body}</p>
           {latest && <a class="milestone" href={latest.url}><small>{latest.kind} · {latest.date}</small>{latest.title} ↗</a>}
-          <div class="more"><a href={repo?.url||github}>{label}</a>
-</div>
+          <div class="more"><a href={base+'/'+id+'/'}>Explore architecture →</a>{repo && <a href={repo.url}>GitHub ↗</a>}</div>
         </article>
       })}
     </div>
@@ -101,7 +99,7 @@ const cv=base+'/Suhas-Lokeshappa-Resume.pdf'
     <div>
       {current && <small>{current.title} · {current.employer}</small>}
       <h2>From verification to systems design</h2>
-      <p>At L&amp;T Technology Services, I delivered over 500 hardware-in-the-loop tests for automotive controllers. My work at congatec focuses on isolation in real-time hypervisors on Intel and AMD hardware. Both experiences shape how I approach robotics at RWU Weingarten.</p>
+      <p>At L&amp;T Technology Services, I delivered over 500 hardware-in-the-loop tests for automotive controllers. My work at congatec focuses on isolation in real-time hypervisors on Intel and AMD hardware. At RWU Weingarten, I’m applying those verification skills to the design of systems that combine AI inference and real-time control.</p>
       <details><summary>Selected certifications</summary>
         {career.certifications.slice(0,3).map(c=><p>{c.name} · {c.issuer} {c.issued}</p>)}
       </details>
