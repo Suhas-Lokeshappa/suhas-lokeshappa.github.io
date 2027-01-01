@@ -22,6 +22,6 @@ Test with node scripts/test-field-feed.mjs and pnpm build. Published notes are i
 
 ## Cloud monitoring
 
-Profile check compares LinkedIn POSITIONS and CERTIFICATIONS snapshots twice daily. The raw responses stay in memory. Only keyed fingerprints are stored in .github/profile-state.json. A difference opens a generic assigned review issue. Review src/profile.json before publishing any personal details. Rotating PROFILE_KEY causes a fresh comparison.
+Profile check runs at 08:14 and 19:14 UTC. LinkedIn profile visibility is unavailable. The owner authorized automatic publication of job titles, employers, employment months, certification names, issuers and issue months, including entries hidden on LinkedIn. Only these fields go into src/linkedin-profile.json. The importer skips unsafe labels and stops on unrecognized dates or failed snapshots. Successful changes trigger Pages deployment. Previous versions remain in Git history. The case studies, résumé PDF and separate IREB entry are editorial content. Test with node scripts/test-profile.mjs.
 
 Portfolio health checks after each workflow and daily for failures, missed checks (36 hours) and the 14-day token renewal window. Alerts use public GitHub issues assigned to the repository owner and close on recovery. Set LINKEDIN_EXPIRES_AT to the new UTC ISO timestamp whenever replacing LINKEDIN_TOKEN. GitHub notification preferences determine email delivery. A disabled Actions service cannot monitor itself.

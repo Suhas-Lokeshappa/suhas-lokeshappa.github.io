@@ -105,3 +105,10 @@ section{padding:40px 0}.heading{align-items:flex-start;flex-direction:column;gap
 @media(max-width:720px){.headshot{float:none;margin:0 0 30px 6px;width:154px}}
 @media(min-width:761px) and (max-width:1070px){nav{gap:12px;font-size:13px}.bar{width:95%}}
 @media(max-width:500px){nav{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:14px}nav a{padding:7px 0;justify-self:center}}
+.career article{display:grid;grid-template-columns: minmax(210px,26%) 1fr;border-top:1px solid var(--line);padding:19px 0;align-items:baseline;gap:14px;overflow-wrap:anywhere}
+.career small{color:#ac3900}
+.career h3{margin:0;font-size:20px}
+.career p{margin:4px 0 0;font-size:16px}
+.subhead{margin:38px 0 20px;font-size:26px}
+#experience summary small{flex:0 0 26%;overflow-wrap:anywhere}
+@media(max-width:760px){.career article{grid-template-columns:minmax(0,1fr);gap:8px}.career small:empty{display:none}#experience summary small{min-width:0}}
