@@ -1,5 +1,5 @@
 import {writeFileSync} from 'node:fs'
-import {select} from './profile-fields.mjs'
+import {select,extra} from './profile-fields.mjs'
 const {LINKEDIN_TOKEN,LINKEDIN_VERSION='202312'}=process.env
 const output={}
 async function check(domain){
@@ -18,14 +18,11 @@ async function check(domain){
 
     }
     if(!paging?.links?.some(link=>link.rel==='next')){
-      if(!['POSITIONS','CERTIFICATIONS'].includes(domain)){
-        const labels=['Name','Skill','Skill Name','Project Name','Title','Started On','Finished On','Start Date','End Date','Degree Name','Degree','Field of Study','Field Of Study','School Name','School','Proficiency','Language','Language Name','Education','University']
-        console.log(domain+' fields: '+rows.length+' '+labels.filter(k=>rows.some(r=>k in r)).join(', '))
-        return true
-      }
       if(!elements.length&&!rows.length)return false
-      const safe=select(domain,rows)
-      output[domain==='POSITIONS'?'roles':'certifications']=safe
+      const base=domain==='POSITIONS'||domain==='CERTIFICATIONS'
+      const safe=base?select(domain,rows):extra(domain,rows)
+      const key=domain==='POSITIONS'?'roles':domain.toLowerCase()
+      output[key]=safe
       console.log(domain+' safe records: '+safe.length)
       return true
     }
@@ -33,15 +30,12 @@ async function check(domain){
   throw Error()
 }
 if(!LINKEDIN_TOKEN)throw Error('Missing credentials')
-for(const domain of ['POSITIONS','CERTIFICATIONS']){
+for(const domain of ['POSITIONS','CERTIFICATIONS','SKILLS','PROJECTS','EDUCATION','LANGUAGES']){
   try{if(!await check(domain))process.exitCode=1}
   catch(e){
     const reason=/^HTTP \d+$/.test(e.message)||['Unsupported date','No safe fields'].includes(e.message)?e.message:'Unexpected response'
     console.error(domain+' check failed: '+reason)
     process.exitCode=1
   }
-}
-for(const domain of ['SKILLS','PROJECTS','EDUCATION','LANGUAGES']){
-  try{await check(domain)}catch(e){console.log(domain+' check: '+(/^HTTP \d+$/.test(e.message)?e.message:'unavailable'))}
 }
 if(!process.exitCode)writeFileSync('src/linkedin-profile.json',JSON.stringify(output,null,2)+'\n')

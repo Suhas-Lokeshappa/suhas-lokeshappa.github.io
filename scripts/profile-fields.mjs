@@ -42,3 +42,34 @@ export function select(domain,rows){
     (roles?Number(!b.end)-Number(!a.end):0)||rank(b.start||b.issued)-rank(a.start||a.issued)||
     JSON.stringify(a).localeCompare(JSON.stringify(b)))
 }
+
+export function safeLabel(value){
+  const s=label(value)
+  if(!s||/\b(?:dob|address|birth|student id|employee id|internal|proprietary|passport|personal|password|secret|api key|restricted|nda|under embargo|client only|gpa|grade|matriculation|registration number|account number)\b|:\/\/|\b(?:ghp|github_pat|sk|AKIA)[_-]?\w{10,}/iu.test(s))return null
+  return s
+}
+const technical=/embedded|verification|validation|\btest|testing|software|systems? engineering|hardware|batter|automotive|electric|electronic|controls?|simulation|programming|developer|automation|architecture|safety|robot|physical ai|artificial intelligence|computer vision|machine learning|deep learning|real.time|diagnostic|debugging|microcontroller|firmware|engineering|\b(?:AI|ML|ROS2?|STM32|MATLAB|Simulink|Python|Linux|C|C#|Rust|Java|Git|GitHub|CAN|CANoe|CAPL|UDS|BMS|AUTOSAR|SPI|I2C|UART|TCP|Agile|Scrum|Jira|DOORS|INCA|Vector|Modbus|Ethernet|UML|SysML|MBSE|RTOS|IoT|PLC|Jenkins|Bash|Docker|SQL|ASPICE|HIL|SIL|dSPACE|ISO|ECU|PCB|VHDL|FPGA|Verilog|LabVIEW|debug|QA|pytest|CI\/CD)\b/i
+const proficiency=/^(?:[ABC][12]|elementary|limited working|professional working|full professional|native or bilingual|native|bilingual|fluent|beginner|intermediate|advanced|professional|basic|conversational)(?: proficiency)?$/i
+export function extra(domain,rows){
+  const items=[]
+  for(const r of rows){
+    if(domain==='SKILLS'){
+      const name=safeLabel(r.Name)
+      if(name&&name.length<=75&&technical.test(name))items.push(name)
+    }else if(domain==='PROJECTS'){
+      const title=safeLabel(r.Title)
+      if(title&&/smart glasses|recognition|drone|sensor|aerial|perception/i.test(title)||title&&technical.test(title))
+        items.push({title,start:date(r['Started On'])||'',end:date(r['Finished On'])||''})
+    }else if(domain==='EDUCATION'){
+      const school=safeLabel(r['School Name']),degree=safeLabel(r['Degree Name'])
+      if(school&&degree&&/bachelor|master|doctor|ph\.?d|^[bm]\.?\s*(eng|tech|sc|e\b|s\b|a\b|ba)|diplom/i.test(degree)
+          && !/high school|pre.university|secondary/i.test(school))
+        items.push({school,degree,start:date(r['Start Date'])||'',end:date(r['End Date'])||''})
+    }else if(domain==='LANGUAGES'){
+      const name=safeLabel(r.Name),level=safeLabel(r.Proficiency)?.replaceAll('_',' ')
+      if(name&&/^[\p{L} ()-]{2,45}$/u.test(name))items.push({name,level:level&&proficiency.test(level)?level:''})
+    }else throw Error('Unsupported profile domain')
+  }
+  const unique=[...new Map(items.map(item=>[JSON.stringify(item).toLowerCase(),item])).values()]
+  return unique.sort((a,b)=>rank(b.start||'')-rank(a.start||'')||JSON.stringify(a).localeCompare(JSON.stringify(b)))
+}
