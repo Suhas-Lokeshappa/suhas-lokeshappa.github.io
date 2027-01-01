@@ -70,5 +70,100 @@
       "issuer": "inlingua",
       "issued": ""
     }
+  ],
+  "skills": [
+    "Automation desk",
+    "Battery Management Systems",
+    "C (Programming Language)",
+    "C++",
+    "CAN bus",
+    "CAN Protocol",
+    "CANoe",
+    "CAPL",
+    "Computer Architecture",
+    "Computer Vision, /Lidar and Radar",
+    "Control desk",
+    "Control Systems",
+    "Debugging",
+    "Development and Testing",
+    "dSPACE",
+    "Edge AI",
+    "Electrical Engineering",
+    "Electronics",
+    "Embedded AI",
+    "Embedded Computing",
+    "Embedded Devices",
+    "Embedded Software",
+    "Embedded Systems",
+    "Engineering",
+    "Git",
+    "Hardware in the loop Testing",
+    "HIL",
+    "Hybrid Electric Vehicles",
+    "ISO 26262",
+    "Jira",
+    "Manual Testing",
+    "Microcontrollers",
+    "Python (Programming Language)",
+    "Software Validation",
+    "System Verification",
+    "Systems Engineering",
+    "Test Automation",
+    "Test case analysis",
+    "Test Case Generation",
+    "Test Cases",
+    "Test Coverage",
+    "Test Design",
+    "Test Environments",
+    "Test Execution",
+    "Test Methodologies",
+    "Test Requirements",
+    "Test Validation",
+    "UDS",
+    "Vector",
+    "Vehicle Testing"
+  ],
+  "projects": [
+    {
+      "title": "Facial recognition smart glasses for visually impaired",
+      "start": "",
+      "end": ""
+    }
+  ],
+  "education": [
+    {
+      "school": "Ravensburg-Weingarten University of Applied Sciences",
+      "degree": "MSc",
+      "start": "Sep 2025",
+      "end": "2027"
+    },
+    {
+      "school": "JSS SCIENCE AND TECHNOLOGY UNIVERSITY",
+      "degree": "Bachelor of Engineering",
+      "start": "2017",
+      "end": "2021"
+    }
+  ],
+  "languages": [
+    {
+      "name": "English",
+      "level": "Native or bilingual proficiency"
+    },
+    {
+      "name": "German",
+      "level": "Limited working proficiency"
+    },
+    {
+      "name": "Hindi",
+      "level": "Native or bilingual proficiency"
+    },
+    {
+      "name": "Japanese",
+      "level": "Elementary proficiency"
+    },
+    {
+      "name": "Kannada",
+      "level": "Native or bilingual proficiency"
+    }
   ]
 }
