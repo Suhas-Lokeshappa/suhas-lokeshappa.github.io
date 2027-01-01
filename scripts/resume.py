@@ -13,7 +13,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import SimpleDocTemplate, Paragraph, KeepTogether
+from reportlab.platypus import SimpleDocTemplate, Paragraph, KeepTogether, PageBreak
 
 fonts = Path(reportlab.__file__).parent / 'fonts'
 for name, filename in [('Regular','Vera.ttf'), ('Strong','VeraBd.ttf')]:
@@ -25,43 +25,51 @@ links = [('LinkedIn','https://www.linkedin.com/in/suhaslokeshappa/'),
          ('suhas-lokeshappa.github.io','https://suhas-lokeshappa.github.io/')]
 name='Suhas Lokeshappa'
 
-def para(text, size=9.4, bold=False, color=ink, gap=0, **kwargs):
+def para(text, size=10.4, bold=False, color=ink, gap=0, **kwargs):
     return Paragraph(text, ParagraphStyle('resume', fontName='Strong' if bold else 'Regular',
-        fontSize=size, leading=size*1.29, spaceAfter=gap, textColor=colors.HexColor(color), **kwargs))
+        fontSize=size, leading=size*1.42, spaceAfter=gap, textColor=colors.HexColor(color), **kwargs))
 
 def section(title):
-    return para(title, 12, True, rust, 5, spaceBefore=9, keepWithNext=True)
+    return para(title, 13, True, rust, 7, spaceBefore=13, keepWithNext=True)
 
 def entry(title, organization, dates):
     if dates and sum(pdfmetrics.stringWidth(s,f,9.6) for s,f in [(title,'Strong'),(organization,'Regular'),(dates,'Regular')]) < 465:
-        return para(f'<b>{escape(title)}</b>  ·  {escape(organization)}  |  {escape(dates)}',9.6,gap=7)
-    return KeepTogether([para(escape(title),9.6,True),
-        para(escape('   |   '.join(filter(None,[organization,dates]))),9.1,False,muted,5)])
+        return para(f'<b>{escape(title)}</b>  ·  {escape(organization)}  |  {escape(dates)}',10.3,gap=11)
+    return KeepTogether([para(escape(title),10.6,True),
+        para(escape('   |   '.join(filter(None,[organization,dates]))),10,False,muted,8)])
 
 def render(data):
     buf=BytesIO()
     doc=SimpleDocTemplate(buf,pagesize=A4,leftMargin=33,rightMargin=33,topMargin=27,bottomMargin=37,
                           title=name+' | Embedded Systems Engineer',author=name,invariant=1)
     story=[para(name,23,True),para('Embedded Systems Engineer · Verification &amp; Validation',11.5,True,ink,4),
-           para('   /   '.join(f'<link href="{url}">{label}</link>' for label,url in links),9.4,True,rust,8),
+           para('   /   '.join(f'<link href="{url}">{label}</link>' for label,url in links),10,True,rust,11),
            para('I test real-time hypervisors and automotive controllers. My automotive work includes over 500 hardware-in-the-loop tests and automation of 80–90% of test execution across battery management, diagnostics and drivetrain programs.')]
     if data['roles']:
         story.append(section('Experience'))
         for role in data['roles']:
             story.append(entry(role['title'],role['employer'],role['dates']))
+    story.extend([section('Selected engineering work'),
+        para('<b>Real-time systems</b>  Automated hypervisor regression tests using Python, Bash and Jenkins to check partition isolation across operating systems.',10,gap=6),
+        para('<b>Battery management</b>  Built hardware-in-the-loop benches and used CAN traces to investigate controller integration faults.',10,gap=5)])
     story.append(section('Certifications'))
     for cert in data['certifications']:
         story.append(entry(cert['name'],cert['issuer'],cert['issued']))
-    story.append(section('Technical skills'))
+    story.extend([PageBreak(),para('Engineering profile',19,True),section('Technical skills')])
     for title,values in data['skills']:
-        story.append(para('<b>'+escape(title)+'</b>  '+escape(values),9.2,gap=3))
-    story.extend([section('Projects'),
-        para('<b>Embedded V&amp;V Framework</b>  Python and pytest framework design for requirements-based testing.',9.2,gap=3),
-        para('<b>Assistive smart glasses</b>  Design for face recognition and obstacle detection.',9.2),
-        section('Education'),
-        entry('M.Eng. Electrical Engineering & Embedded Systems','Ravensburg-Weingarten University of Applied Sciences','Sep 2025 – Present'),
-        entry('B.Eng. Electronics & Instrumentation Engineering','JSS Science and Technology University','Aug 2017 – Aug 2021'),
-        para('<b>Languages</b>  English C1 · German B1 · Kannada · Hindi · Japanese JLPT N5',9.2,spaceBefore=5)])
+        story.append(para('<b>'+escape(title)+'</b>  '+escape(values),10,gap=7))
+    if data['projects']:
+        story.append(section('Engineering projects'))
+        for p in data['projects']:
+            story.append(entry(p['title'],p['summary'] or p['source'],p['dates']))
+    if data['education']:
+        story.append(section('Education'))
+        for edu in data['education']:
+            story.append(entry(edu['degree'],edu['school'],edu['dates']))
+    if data['languages']:
+        story.append(section('Languages'))
+        for lang in data['languages']:
+            story.append(para('<b>'+escape(lang['name'])+'</b>  '+escape(lang['level']),10,gap=5))
     def footer(canvas,document):
         canvas.setStrokeColor(colors.HexColor('#cdd3d5'))
         canvas.line(39,31,A4[0]-39,31)
@@ -83,7 +91,10 @@ def verify(pdf,data):
     reader=PdfReader(BytesIO(pdf))
     text=' '.join(page.extract_text() for page in reader.pages)
     compact=lambda s: ''.join(s.split())
-    for item in data['roles']+data['certifications']:
+    fields=data['roles']+data['certifications']+data['education']+data['languages']
+    fields.extend({'title':p['title'],'summary':p['summary'],'dates':p['dates']} for p in data['projects'])
+    fields.extend(dict(title=t,skills=v) for t,v in data['skills'])
+    for item in fields:
         for value in item.values():
             if isinstance(value,str) and compact(value) not in compact(text):
                 raise ValueError('Missing or unsupported profile text in PDF')

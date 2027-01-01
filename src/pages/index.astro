@@ -6,6 +6,7 @@ import '@fontsource/ibm-plex-mono/500.css'
 import '../style.css'
 import repositories from '../repositories.json'
 import resources from '../resources.json'
+import professional from '../professional.mjs'
 import career from '../career.mjs'
 import profile from '../profile.json'
 import featured from '../projects.json'
@@ -56,11 +57,12 @@ const notes=[
 <div class={'art art'+i}><small>{p.category}</small><img alt="" src={base+'/'+i+'.svg'}/></div>
 <div class="copy"><small>{p.status}</small><h3>{p.title} ↗</h3><p>{p.description}</p></div>
 </button>)}</div>
-<article class="eyewear"><div><small>Assistive technology · Design project</small>
-<h3>Smart glasses for people with visual impairments</h3>
-<p>The design had two goals. Help the wearer recognize the person in front of them using facial recognition, and alert them to obstacles in their path.</p>
+{professional.projects.filter(p=>p.source==='LinkedIn').map(p=>
+<article class="eyewear"><div><small>LinkedIn project {p.dates}</small>
+<h3>{p.title}</h3>
+{p.summary && <p>{p.summary}</p>}
 <a href={profile.linkedin} class="textlink">LinkedIn profile ↗</a></div>
-<svg viewBox="0 0 280 140" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round"><path d="M22 65L56 20H90M258 65L224 20H190M120 77Q140 65 160 77"/><path fill="#d2eae4" d="M22 62H120V90Q116 119 80 119H62Q22 119 22 82ZM160 62H258V82Q258 119 218 119H200Q164 119 160 90Z"/><circle cx="140" cy="59" r="13" fill="#ff7027"/><path stroke="white" d="M46 96L67 75M184 96L205 75"/></svg></article>
+{p.title.includes('Smart glasses') && <svg viewBox="0 0 280 140" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round"><path d="M22 65L56 20H90M258 65L224 20H190M120 77Q140 65 160 77"/><path fill="#d2eae4" d="M22 62H120V90Q116 119 80 119H62Q22 119 22 82ZM160 62H258V82Q258 119 218 119H200Q164 119 160 90Z"/><circle cx="140" cy="59" r="13" fill="#ff7027"/><path stroke="white" d="M46 96L67 75M184 96L205 75"/></svg>}</article>)}
 <Activity/>
 </section>
 <section class="wrap" id="experience">
@@ -72,7 +74,7 @@ const notes=[
 {profile.roles.map(job=><details><summary><small>{job.company}</small>{job.title}</summary><p>{job.summary}</p><p>{job.detail}</p></details>)}
 </section>
 <section class="wrap" id="skills"><h2><em>03 /</em> Skills &amp; certifications</h2>
-<div class="skills">{profile.skills.filter(([title])=>title!=='Certifications').map(([title,list])=><article><h3>{title}</h3><p>{list}</p></article>)}</div>
+<div class="skills">{professional.skills.map(([title,list])=><article><h3>{title}</h3><p>{list}</p></article>)}</div>
 <h3 class="subhead" id="certifications">Certifications</h3>
 <div class="career">
 {career.certifications.map(c=><article><small>{c.supplement?'Résumé':c.issued}</small><div><h3>{c.name}</h3><p>{c.issuer}</p></div></article>)}
@@ -86,7 +88,10 @@ const notes=[
 <section class="wrap" id="about"><h2><em>06 /</em> About</h2>
 <div class="headshot"><img src={base+"/suhas-lokeshappa.jpg"} width="400" height="400" alt="Suhas Lokeshappa" /></div>
 <p>I’m Suhas Lokeshappa, based in Weingarten, Germany. I spent four years testing automotive software at L&amp;T Technology Services, including a year in Lüneburg leading battery management validation onsite.</p>
-<p>I’m pursuing an M.Eng. in Electrical Engineering &amp; Embedded Systems at Ravensburg-Weingarten University of Applied Sciences. I earned my bachelor’s in Electronics &amp; Instrumentation Engineering at JSS Science and Technology University in 2021.</p>
+<h3 class="subhead" id="education">Education</h3>
+<div class="career">{professional.education.map(e=><article><small>{e.dates}</small><div><h3>{e.degree}</h3><p>{e.school}</p></div></article>)}</div>
+<h3 class="subhead" id="languages">Languages</h3>
+<div class="skills">{professional.languages.map(l=><article><h3>{l.name}</h3><p>{l.level}</p></article>)}</div>
 <div class="actions"><a href={profile.linkedin} class="button primary">LinkedIn ↗</a><a href={resume} download class="button">Résumé ↓</a><a href={github} class="textlink">GitHub ↗</a></div></section>
 </main>
 <footer class="wrap">Suhas Lokeshappa <a href="#home">Back to top ↑</a></footer>

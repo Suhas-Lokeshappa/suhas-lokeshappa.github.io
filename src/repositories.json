@@ -1,6 +1,7 @@
 [
   {
     "name": "embedded-vv-framework",
+    "language": "Python",
     "description": "Python-based modular V&V automation framework for embedded and distributed software systems.",
     "readme": "Develop a modular, scalable and domain-independent Verification and Validation automation framework for embedded and distributed software systems.",
     "url": "https://github.com/Suhas-Lokeshappa/embedded-vv-framework",
@@ -15,6 +16,7 @@
   },
   {
     "name": "skyguard",
+    "language": "",
     "description": "Model-Based Systems Engineering and Runtime Assurance of an Aerial Physical AI System",
     "readme": "",
     "url": "https://github.com/Suhas-Lokeshappa/skyguard",

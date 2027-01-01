@@ -74,7 +74,7 @@ jobs:
       - name: Save validated updates
         if: github.actor != 'github-actions[bot]' && github.event_name != 'push'
         run: |
-          git add src/calendar-week.json src/repositories.json src/resources.json src/field-notes
+          git add public/Suhas-Lokeshappa-Resume.pdf src/calendar-week.json src/repositories.json src/resources.json src/field-notes
           if [ -d public/field-notes ]; then git add public/field-notes; fi
           if ! git diff --cached --quiet; then
             git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh portfolio content'

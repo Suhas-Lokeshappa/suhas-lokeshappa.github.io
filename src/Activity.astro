@@ -1,6 +1,8 @@
 ---
 import week from './calendar-week.json'
-import repos from './repositories.json'
+import records from './repositories.json'
+import {clean} from './professional.mjs'
+const repos=records.map(r=>({...r,displayName:clean(r.name)}))
 const day=86400000
 const now=new Date()
 const today=now.toISOString().slice(0,10)
@@ -20,7 +22,7 @@ const events=repos.flatMap(r=>r.events.map(e=>({...e,project:r.name}))).sort((a,
   <h3>Currently building</h3>
   {active.length===0 && <p>No public project commits in the past 90 days.</p>}
   {active.slice(0,3).map(r=><article>
-    <a class="textlink" href={r.url}>{r.name} ↗</a>
+    <a class="textlink" href={r.url}>{r.displayName} ↗</a>
     <p>{r.description}</p>
     {r.progress && <p>{r.progress}</p>}
     <a class="date" href={r.url+'/commits'}>Last commit · {r.lastCommit} ↗</a>
@@ -44,7 +46,7 @@ const events=repos.flatMap(r=>r.events.map(e=>({...e,project:r.name}))).sort((a,
       {events.map(e=><article><small>{e.kind} · {e.date}</small><p><a class="textlink" href={e.url}>{e.title} ↗</a><br/>{e.project}</p></article>)}
     </div>
   </div>
-  {repos.filter(r=>!active.slice(0,3).includes(r)).map(r=><article><a class="textlink" href={r.url}>{r.name} ↗</a><p>{r.description}</p>{r.progress&&<p>{r.progress}</p>}</article>)}
+  {repos.filter(r=>!active.slice(0,3).includes(r)).map(r=><article><a class="textlink" href={r.url}>{r.displayName} ↗</a><p>{r.description}</p>{r.progress&&<p>{r.progress}</p>}</article>)}
 </div>
 <style>
 #activity{margin-top:42px;overflow-wrap:anywhere;scroll-margin-top:24px}

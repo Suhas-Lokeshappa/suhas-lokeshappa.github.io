@@ -1,4 +1,5 @@
 import {readFileSync,writeFileSync} from 'node:fs'
+import {safeLabel} from './profile-fields.mjs'
 import {execFileSync} from 'node:child_process'
 const owner='Suhas-Lokeshappa'
 const clean=s=>s?.replace(/\s+/g,' ').trim()
@@ -12,7 +13,7 @@ export function summary(readme,description){
   const prose=readme.replace(/<!--[\s\S]*?-->/g,'').replace(/```[\s\S]*?```/g,'').replace(/!?\[([^\]]*)\]\([^)]*\)/g,'$1')
     .split(/\n\s*\n/).map(x=>clean(x.replace(/^#+.*$/gm,'').replace(/[*`]/g,'')))
     .find(x=>x.length>24 && /^[\p{L}\d]/u.test(x) && !x.includes('<'))
-  const text=clean(description)||prose||'Explore the source on GitHub.'
+  const text=safeLabel(clean(description))||safeLabel(prose)||'Explore the source on GitHub.'
   return text.length>175?text.slice(0,172).replace(/\s+\S*$/,'')+'…':text
 }
 const read=name=>JSON.parse(readFileSync('src/'+name+'.json','utf8'))
@@ -31,19 +32,20 @@ export function eligible(repo){
 }
 export function progress(md){
   const section=md.match(/^#{1,4}\s+(?:project )?(?:status|current status|progress)\s*\n+([^#\n]+)/im)
-  return clean(section?.[1]?.replace(/[*`]/g,''))?.slice(0,160)||''
+  return safeLabel(clean(section?.[1]?.replace(/[*`]/g,'')))||''
 }
 export function releases(items,milestones){
   return [
     ...items.filter(r=>!r.draft&&!r.prerelease&&r.published_at).map(r=>({kind:'Release',title:r.name||r.tag_name,url:r.html_url,date:r.published_at.slice(0,10)})),
     ...milestones.filter(m=>m.closed_at&&m.state==='closed').map(m=>({kind:'Milestone closed',title:m.title,url:m.html_url,date:m.closed_at.slice(0,10)}))
-  ].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10)
+  ].filter(e=>safeLabel(e.title)).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10)
 }
 const date=d=>new Date(d).toISOString().slice(0,10)
 async function sync(){
   const rows=[]
   const since=date(Date.now()-190*86400000)
   for(const repo of (await list('users/'+owner+'/repos?type=owner')).filter(eligible)){
+    if(!safeLabel(repo.name))continue
     const path='repos/'+repo.full_name
     const md=await github(path+'/readme',true)
     const commits=await list(path+'/commits?author='+owner+'&since='+since+'T00:00:00Z')
@@ -56,7 +58,7 @@ async function sync(){
     const events=releases(await list(path+'/releases'),await list(path+'/milestones?state=closed&sort=updated&direction=desc'))
     const description=summary(md,repo.description)
     const prose=summary(md)
-    rows.push({name:repo.name,description,readme:prose!==description&&prose!=='Explore the source on GitHub.'?prose:'',
+    rows.push({name:repo.name,language:safeLabel(repo.language)||'',description,readme:prose!==description&&prose!=='Explore the source on GitHub.'?prose:'',
       url:repo.html_url,date:date(repo.pushed_at),archived:repo.archived,progress:progress(md),events,days,
       lastCommit:Object.keys(days).sort().at(-1)||null})
   }
