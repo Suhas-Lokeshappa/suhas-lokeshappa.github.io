@@ -6,7 +6,7 @@ import '@fontsource/ibm-plex-mono/500.css'
 import '../style.css'
 import repositories from '../repositories.json'
 import resources from '../resources.json'
-import career from '../linkedin-profile.json'
+import career from '../career.mjs'
 import profile from '../profile.json'
 import featured from '../projects.json'
 const vv=repositories.find(r=>r.name==='embedded-vv-framework')
@@ -66,7 +66,7 @@ const notes=[
 <section class="wrap" id="experience">
 <h2><em>02 /</em> Experience</h2>
 <div class="career" id="roles">
-{career.roles.map(job=><article><small>{job.start}{job.start && ' – '}{job.end || (job.start && 'Present')}</small><div><h3>{job.title}</h3><p>{job.employer}</p></div></article>)}
+{career.roles.map(job=><article><small>{job.dates}</small><div><h3>{job.title}</h3><p>{job.employer}</p></div></article>)}
 </div>
 <h3 class="subhead">Selected engineering work</h3>
 {profile.roles.map(job=><details><summary><small>{job.company}</small>{job.title}</summary><p>{job.summary}</p><p>{job.detail}</p></details>)}
@@ -75,8 +75,7 @@ const notes=[
 <div class="skills">{profile.skills.filter(([title])=>title!=='Certifications').map(([title,list])=><article><h3>{title}</h3><p>{list}</p></article>)}</div>
 <h3 class="subhead" id="certifications">Certifications</h3>
 <div class="career">
-{career.certifications.map(c=><article><small>{c.issued}</small><div><h3>{c.name}</h3><p>{c.issuer}</p></div></article>)}
-{!career.certifications.some(c=>/IREB|CPRE|Certified Professional for Requirements Engineering/i.test(c.name)) && <article><small>Résumé</small><div><h3>Certified Professional for Requirements Engineering · Foundation Level</h3><p>IREB</p></div></article>}
+{career.certifications.map(c=><article><small>{c.supplement?'Résumé':c.issued}</small><div><h3>{c.name}</h3><p>{c.issuer}</p></div></article>)}
 </div>
 </section>
 <section class="wrap" id="lab-notes"><h2><em>04 /</em> Lab notes</h2>

@@ -1,0 +1,15 @@
+name: Build public resume
+description: Generate and verify the same approved professional data used by the site
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v6
+      with:
+        python-version: '3.12'
+    - shell: bash
+      run: |
+        set -eo pipefail
+        python -m pip install --disable-pip-version-check reportlab==4.4.9 pypdf==6.21.4
+        node scripts/test-profile.mjs
+        node scripts/test-resume.mjs
+        node scripts/resume.mjs | python scripts/resume.py

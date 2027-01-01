@@ -22,6 +22,12 @@ Test with node scripts/test-field-feed.mjs and pnpm build. Published notes are i
 
 ## Cloud monitoring
 
-Profile check runs at 08:14 and 19:14 UTC. LinkedIn profile visibility is unavailable. The owner authorized automatic publication of job titles, employers, employment months, certification names, issuers and issue months, including entries hidden on LinkedIn. Only these fields go into src/linkedin-profile.json. The importer skips unsafe labels and stops on unrecognized dates or failed snapshots. Successful changes trigger Pages deployment. Previous versions remain in Git history. The case studies, résumé PDF and separate IREB entry are editorial content. Test with node scripts/test-profile.mjs.
+Profile check runs at 08:14 and 19:14 UTC. LinkedIn profile visibility is unavailable. The owner authorized automatic publication of job titles, employers, employment months, certification names, issuers and issue months, including entries hidden on LinkedIn. Only these fields go into src/linkedin-profile.json. The importer skips unsafe labels and stops on unrecognized dates or failed snapshots. Successful changes trigger Pages deployment. Previous versions remain in Git history. The case studies and separate IREB entry are editorial content. Test with node scripts/test-profile.mjs.
 
 Portfolio health checks after each workflow and daily for failures, missed checks (36 hours) and the 14-day token renewal window. Alerts use public GitHub issues assigned to the repository owner and close on recovery. Set LINKEDIN_EXPIRES_AT to the new UTC ISO timestamp whenever replacing LINKEDIN_TOKEN. GitHub notification preferences determine email delivery. A disabled Actions service cannot monitor itself.
+
+## Public résumé
+
+The profile workflow regenerates the PDF before checking for changes. The Pages workflow also rebuilds it on every deployment. Both use src/career.mjs for the approved experience and certification fields plus the existing IREB fallback. The PDF also includes a curated introduction, skills, projects, education, languages and public profile links. Additional pages are created if needed. Automatic imports never read the original private résumé.
+
+To regenerate locally, install the Python 3.12 packages in .github/actions/resume/action.yml and run `node scripts/resume.mjs | python3 scripts/resume.py` from the repository root. Generation fails if expected fields cannot be extracted or unexpected links are found. Check the rendered layout when changing the template.

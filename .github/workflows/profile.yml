@@ -22,10 +22,11 @@ jobs:
           LINKEDIN_TOKEN: ${{ secrets.LINKEDIN_TOKEN }}
           LINKEDIN_VERSION: ${{ vars.LINKEDIN_VERSION || '202312' }}
         run: node scripts/profile-check.mjs
+      - uses: ./.github/actions/resume
       - name: Check for changes
         id: diff
         run: |
-          git add src/linkedin-profile.json
+          git add src/linkedin-profile.json public/Suhas-Lokeshappa-Resume.pdf
           if ! git diff --cached --quiet; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
       - uses: pnpm/action-setup@v4
         if: steps.diff.outputs.changed == 'true'
@@ -33,12 +34,14 @@ jobs:
           version: 11.25.0
       - name: Validate and publish approved fields
         if: steps.diff.outputs.changed == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           pnpm install --frozen-lockfile
           pnpm build
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh approved LinkedIn profile fields'
           git pull --rebase origin main
           git push
-          gh workflow run pages.yml --ref main --json <<< '{}'
+      - name: Deploy changes or verify manual refresh
+        if: steps.diff.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main --json <<< '{}'
