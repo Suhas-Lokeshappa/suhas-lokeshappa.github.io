@@ -18,6 +18,11 @@ async function check(domain){
 
     }
     if(!paging?.links?.some(link=>link.rel==='next')){
+      if(!['POSITIONS','CERTIFICATIONS'].includes(domain)){
+        const labels=['Name','Skill','Skill Name','Project Name','Title','Started On','Finished On','Start Date','End Date','Degree Name','Degree','Field of Study','Field Of Study','School Name','School','Proficiency','Language','Language Name','Education','University']
+        console.log(domain+' fields: '+rows.length+' '+labels.filter(k=>rows.some(r=>k in r)).join(', '))
+        return true
+      }
       if(!elements.length&&!rows.length)return false
       const safe=select(domain,rows)
       output[domain==='POSITIONS'?'roles':'certifications']=safe
@@ -35,5 +40,8 @@ for(const domain of ['POSITIONS','CERTIFICATIONS']){
     console.error(domain+' check failed: '+reason)
     process.exitCode=1
   }
+}
+for(const domain of ['SKILLS','PROJECTS','EDUCATION','LANGUAGES']){
+  try{await check(domain)}catch(e){console.log(domain+' check: '+(/^HTTP \d+$/.test(e.message)?e.message:'unavailable'))}
 }
 if(!process.exitCode)writeFileSync('src/linkedin-profile.json',JSON.stringify(output,null,2)+'\n')
