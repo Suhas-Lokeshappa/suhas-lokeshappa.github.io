@@ -11,8 +11,8 @@ a:hover{color:#b43d09}
 .cv,.primary{padding:10px 19px;border:1px solid;border-radius:5px}
 .primary{padding:15px 22px;background:var(--ink);color:white}
 .primary:hover{background:#324e52;color:white}
-.hero{display:grid;grid-template-columns:52% 43%;justify-content:space-between;align-items:center;padding:clamp(54px,6vw,92px) 0}
-.drawing svg{display:block;width:100%}
+.hero{display:grid;grid-template-columns:47% 52%;justify-content:space-between;align-items:center;padding:clamp(54px,6vw,92px) 0}
+
 small{font:500 12px 'IBM Plex Mono',monospace;letter-spacing:.085em;text-transform:uppercase;color:#964019}
 h1,h2,h3{margin:0;line-height:1.07;letter-spacing:-.045em}
 h1{font-size:clamp(58px,7.3vw,96px);letter-spacing:-.075em;line-height:.96;margin:23px 0}
@@ -21,13 +21,22 @@ h2{font-size:clamp(27px,2.7vw,37px)}
 p{line-height:1.62;font-weight:450;color:#415155;margin:16px 0}
 .hero p{max-width:470px;margin-bottom:29px}
 #projects,#experience,footer{border-top:1px solid var(--line);padding:48px 0}
-.studies{display:grid;grid-template-columns:1fr 1fr;gap:8%;margin-top:38px}
+.studies{display:grid;grid-template-columns:repeat(3,1fr);gap:3%;margin-top:38px}
+article{display:flex;flex-direction:column;align-items:flex-start}
+h3{margin:0;line-height:1.07;letter-spacing:-.045em}
+h1{font-size:clamp(58px,7.3vw,96px);letter-spacing:-.075em;line-height:.96;margin:23px 0}
+h2{font-size:clamp(27px,2.7vw,37px)}
+.hero h2{font-size:clamp(22px,2.1vw,30px);font-weight:600}
+p{line-height:1.62;font-weight:450;color:#415155;margin:16px 0}
+.hero p{max-width:470px;margin-bottom:29px}
+#projects,#experience,footer{border-top:1px solid var(--line);padding:48px 0}
+.studies{display:grid;grid-template-columns:repeat(3,1fr);gap:3%;margin-top:38px}
 article{display:flex;flex-direction:column;align-items:flex-start}
 article:before{content:'';width:38px;border-top:3px solid var(--orange);margin-bottom:20px}
 h3{font-size:clamp(24px,2.2vw,31px);margin-top:15px}
 article p{margin-bottom:0}
-article a{margin-top:auto;padding-top:22px}
-article a,#experience a{text-decoration:underline;text-underline-offset:5px;text-decoration-color:var(--orange)}
+article .more{margin-top:auto;padding-top:24px;display:flex;gap:14px;flex-wrap:wrap}
+article .more a,#experience a,.feature div a{text-decoration:underline;text-underline-offset:5px;text-decoration-color:var(--orange)}
 #experience{display:flex;align-items:center;gap:6%}
 #experience div:last-child{max-width:760px}
 .portrait{width:148px;aspect-ratio:1;border-radius:50%;overflow:hidden;flex:none}
@@ -35,8 +44,8 @@ article a,#experience a{text-decoration:underline;text-underline-offset:5px;text
 footer strong{margin-right:auto}
 @media(max-width:850px){
 body{width:90%;font-size:16px}
-.hero{grid-template-columns:54% 43%}
-.studies{gap:5%}
+.hero{grid-template-columns:50% 49%}
+.studies{gap:3%}
 nav,header,footer{gap:20px}
 }
 @media(max-width:700px){
@@ -49,11 +58,55 @@ a{font-size:14px}
 .hero{padding:42px 0 30px}
 h1{font-size:min(14.5vw,82px);margin:18px 0}
 .hero h2{font-size:clamp(19px,5.5vw,26px)}
-.drawing{width:min(95%,390px);margin:auto}
+
 #projects,#experience,footer{padding:34px 0}
 #experience{align-items:flex-start;flex-direction:column;gap:24px}
 .portrait{width:96px}
 footer{flex-wrap:wrap;gap:14px}
 footer strong{width:100%}
 small{font-size:11px}
+}
+figure{margin:0;background:radial-gradient(#d7dfdc 0.8px,transparent 1px) center/18px 18px}
+.bench{position:relative}
+.bench img{display:block;width:100%;height:auto;mix-blend-mode:multiply}
+.pin{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;display:grid;place-items:center}
+.pin:before{content:'+';display:grid;place-items:center;background:#eb560f;color:white;border:2px solid white;border-radius:50%;width:24px;height:24px;font:700 20px/1 monospace;box-shadow:0 0 0 5px #ff712954,0 2px 6px #0005}
+.pin span{position:absolute;bottom:100%;white-space:nowrap;background:var(--ink);color:white;border-radius:5px;padding:7px 10px;font-size:13px;visibility:hidden}
+.pin:is(:hover,:focus-visible) span{visibility:visible}
+figcaption{text-align:center;padding:12px}
+figcaption a{font:500 13px 'IBM Plex Mono',monospace}
+.hero{padding:clamp(42px,5vw,70px) 0}
+.art{display:grid;place-items:center;background-color:#edf1ed;background-image:linear-gradient(#19363c09 1px,transparent 1px),linear-gradient(90deg,#19363c09 1px,transparent 1px);background-size:18px 18px;width:100%;height:174px;border-radius:8px;margin-bottom:24px}
+.art svg{width:85%;max-height:158px;font:500 12px 'IBM Plex Mono',monospace}
+.art text{fill:var(--ink)}
+#skyguard svg{width:175px}
+#skyguard svg g[font-size]{display:none}
+article small{font-size:11px;letter-spacing:.04em}
+article h3{font-size:clamp(22px,1.95vw,27px)}
+article p{font-size:16px}
+.milestone{margin-top:18px;padding-left:13px;border-left:2px solid var(--orange);line-height:1.45;font-size:14px}
+.milestone small,#experience small{display:block;margin-bottom:8px}
+.feature{display:grid;grid-template-columns:52% 42%;gap:6%;align-items:center;padding:44px 0;border-top:1px solid var(--line)}
+.feature h2{margin-top:14px}
+.gallery{display:grid;grid-template-columns:56fr 44fr;gap:6px;border-radius:9px;overflow:hidden}
+.gallery img{width:100%;min-width:0;height:290px;object-fit:cover}
+details{margin:0 0 18px;font-size:15px}
+summary{cursor:pointer}
+@media(max-width:930px){
+.studies{grid-template-columns:1fr;gap:38px}
+article{display:block}
+.art{float:left;width:32%;margin:0 28px 20px 0}
+.milestone{display:block;width:64%;margin-left:auto}
+.feature{grid-template-columns:46% 50%;gap:4%}
+.gallery{grid-template-columns:1fr}
+.gallery img+img{display:none}
+}
+@media(max-width:700px){
+.feature{grid-template-columns:1fr;gap:24px}
+.gallery{grid-template-columns:56fr 44fr}
+.gallery img,.gallery img+img{height:210px;display:block}
+.art{float:none;width:100%;margin:0 0 18px}
+.milestone{width:100%}
+.pin:before{width:19px;height:19px;font-size:16px}
+figcaption a{font-size:12px}
 }

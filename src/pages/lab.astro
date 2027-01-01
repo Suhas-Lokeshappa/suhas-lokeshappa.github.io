@@ -7,7 +7,7 @@ import repositories from '../repositories.json'
 import resources from '../resources.json'
 import featured from '../projects.json'
 const vv=repositories.find(r=>r.name==='embedded-vv-framework')
-const projects=featured.map((p,i)=>i||!vv?p:{...p,description:vv.description,status:vv.archived?'Archived':vv.events.find(e=>e.kind==='Release')?.title||'Public project',detail:[vv.readme||vv.description,vv.progress].filter(Boolean).join(' ')})
+const projects=featured.map((p,i)=>i||!vv?p:{...p,status:'Python · pytest',description:'Reusable requirements-based tests for simulated and physical targets.',detail:'A simulated controller starts in IDLE. A pytest unit test verifies that initial state. The framework design separates test logic from communication with the target.'+(vv.latest?' Latest on GitHub — '+vv.latest.title:'')})
 const github='https://github.com/Suhas-Lokeshappa'
 const base=import.meta.env.BASE_URL.replace(/\/$/,'')
 const notes=[
@@ -43,7 +43,7 @@ const notes=[
 </div></div>
 <section class="wrap" id="projects">
 <div class="heading"><h2><em>01 /</em> Projects &amp; demos</h2><a href={github+'?tab=repositories'}>All repositories ↗</a></div>
-<div class="cards">{projects.map((p,i)=><button class="card" id={i===2?"latency":undefined} data-open={i}>
+<div class="cards">{projects.map((p,i)=><button class="card" id={['controller','robot','latency'][i]} data-open={i}>
 <div class={'art art'+i}><small>{p.category}</small><img alt="" src={base+'/'+i+'.svg'}/></div>
 <div class="copy"><small>{p.status}</small><h3>{p.title} ↗</h3><p>{p.description}</p></div>
 </button>)}</div>

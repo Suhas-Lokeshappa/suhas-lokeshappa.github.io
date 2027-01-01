@@ -1,7 +1,7 @@
-import {writeFileSync} from 'node:fs'
-import {select,extra} from './profile-fields.mjs'
+import {readFileSync,writeFileSync} from 'node:fs'
+import {select} from './profile-fields.mjs'
 const {LINKEDIN_TOKEN,LINKEDIN_VERSION='202312'}=process.env
-const output={}
+const output=JSON.parse(readFileSync('src/linkedin-profile.json','utf8'))
 async function check(domain){
   const rows=[]
   for(let page=0;page<50;page++){
@@ -19,8 +19,7 @@ async function check(domain){
     }
     if(!paging?.links?.some(link=>link.rel==='next')){
       if(!elements.length&&!rows.length)return false
-      const base=domain==='POSITIONS'||domain==='CERTIFICATIONS'
-      const safe=base?select(domain,rows):extra(domain,rows)
+      const safe=select(domain,rows)
       const key=domain==='POSITIONS'?'roles':domain.toLowerCase()
       output[key]=safe
       console.log(domain+' safe records: '+safe.length)
@@ -30,7 +29,7 @@ async function check(domain){
   throw Error()
 }
 if(!LINKEDIN_TOKEN)throw Error('Missing credentials')
-for(const domain of ['POSITIONS','CERTIFICATIONS','SKILLS','PROJECTS','EDUCATION','LANGUAGES']){
+for(const domain of ['POSITIONS','CERTIFICATIONS']){
   try{if(!await check(domain))process.exitCode=1}
   catch(e){
     const reason=/^HTTP \d+$/.test(e.message)||['Unsupported date','No safe fields'].includes(e.message)?e.message:'Unexpected response'

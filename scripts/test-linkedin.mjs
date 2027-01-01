@@ -3,7 +3,8 @@ import {extract} from './linkedin.mjs'
 const owner='urn:li:person:example'
 const p={author:owner,visibility:'PUBLIC',lifecycleState:'PUBLISHED',activity:'urn:li:activity:8000000000000000000',commentary:'Testing embedded systems. Timing matters in hardware-in-the-loop tests.',content:{media:{id:'urn:li:video:example'}}}
 const event={owner,actor:owner,resourceName:'posts',method:'CREATE',processedActivity:p}
-assert.equal(extract(event).note.video,true)
+assert.equal(extract(event),undefined)
+assert.equal(extract({...event,processedActivity:{...p,content:{}}}),undefined)
 for(const patch of [{visibility:'CONNECTIONS'},{visibility:null},{reshareContext:{}},{author:'another'},{activity:null},{commentary:'A holiday in Munich.'},{lifecycleState:'DRAFT'}])
   assert.equal(extract({...event,processedActivity:{...p,...patch}}),undefined)
 for(const patch of [{actor:'another'},{resourceName:'messages'},{method:'DELETE'}])
@@ -16,3 +17,7 @@ const entry=extract({...event,resourceName:'ugcPosts',processedActivity:ugc})
 assert.equal(entry.note.urnType,'share')
 assert.equal(entry.images.length,1)
 assert.equal(extract({...event,processedActivity:{...ugc,visibility:{}}}),undefined)
+const photoPost={...p,content:{media:{id:'urn:li:image:sample'}}}
+assert.equal(extract({...event,processedActivity:photoPost}).images.length,1)
+for(const patch of [{visibility:'CONNECTIONS'},{reshareContext:{}},{commentary:'Embedded systems verification. My phone is +49 123456789.'}])
+  assert.equal(extract({...event,processedActivity:{...photoPost,...patch}}),undefined)

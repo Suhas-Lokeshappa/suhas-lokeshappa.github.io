@@ -1,6 +1,13 @@
 [
   {
     "name": "embedded-vv-framework",
+    "focus": "framework",
+    "latest": {
+      "kind": "Merged",
+      "title": "Implement embedded controller initialization and automated unit testing",
+      "date": "2026-12-31",
+      "url": "https://github.com/Suhas-Lokeshappa/embedded-vv-framework/pull/4"
+    },
     "language": "Python",
     "description": "Python-based modular V&V automation framework for embedded and distributed software systems.",
     "readme": "Develop a modular, scalable and domain-independent Verification and Validation automation framework for embedded and distributed software systems.",
@@ -16,6 +23,7 @@
   },
   {
     "name": "skyguard",
+    "focus": "skyguard",
     "language": "",
     "description": "Model-Based Systems Engineering and Runtime Assurance of an Aerial Physical AI System",
     "readme": "",

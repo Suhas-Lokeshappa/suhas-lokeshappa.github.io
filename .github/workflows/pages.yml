@@ -39,6 +39,9 @@ jobs:
       - uses: pnpm/action-setup@v4
         with:
           version: 11.25.0
+      - name: Install photo metadata removal support
+        if: github.event_name != 'push'
+        run: python3 -m pip install Pillow==12.2.0
       - name: Check LinkedIn field notes
         id: linkedin
         continue-on-error: true
@@ -53,7 +56,7 @@ jobs:
         run: |
           if [ -n "$(git status --porcelain -- src/field-notes public/field-notes)" ]; then exit 1; fi
       - run: node scripts/test-linkedin.mjs
-      - run: node scripts/test-activity.mjs && node scripts/test-field-feed.mjs
+      - run: node scripts/test-highlights.mjs && node scripts/test-activity.mjs && node scripts/test-field-feed.mjs
       - run: pnpm install --frozen-lockfile
       - name: Update portfolio data
         if: github.actor != 'github-actions[bot]' && github.event_name != 'push'

@@ -4,9 +4,27 @@ import '@fontsource/ibm-plex-mono/500.css'
 import '../portfolio.css'
 import profile from '../profile.json'
 import Quadrotor from '../Quadrotor.astro'
+import repos from '../repositories.json'
+import career from '../career.mjs'
+import {fieldFeed} from '../field-feed.mjs'
+const notes=fieldFeed(import.meta.glob('../field-notes/*.json',{eager:true,import:'default'}))
+const note=notes.find(n=>n.id==='7521143437304225792')!
+const current=career.roles.find(r=>!r.end)
+const pins=[['Robot arm',82,13,'robot'],['Controller',48,56,'controller'],['Sensor latency',27,31,'latency'],['Lab notes',10,44,'lab-notes']]
 const github='https://github.com/Suhas-Lokeshappa'
 const base=import.meta.env.BASE_URL.replace(/\/$/,'')
 const lab=base+'/lab/'
+const work=[
+  {id:'framework',type:'Verification · Python / pytest',title:'Embedded V&V framework',
+   body:'I’m separating test logic from hardware interfaces so the same requirements can be checked in simulation and on a bench. The first unit test checks that the simulated controller starts in IDLE.',
+   label:'Explore the code ↗'},
+  {id:'skyguard',type:'Robotics · Team project',title:'SkyGuard',
+   body:'Our three-person team is modelling a quadrotor with a safety supervisor to check commands and sensor data. We verified that Simulink runs our compiled C++17 S-function, an integration check ahead of flight control testing.',
+   label:'Project on GitHub ↗'},
+  {id:'thesis',type:'Master’s thesis · Research focus',title:'Predictable physical AI',
+   body:'How old is a camera frame when a robot acts on it? My proposed study compares CPU and GPU workloads by measuring end-to-end delay, missed deadlines and energy use in a perception and control pipeline.',
+   link:lab+'#latency',label:'Try the latency demo →'}
+]
 const cv=base+'/Suhas-Lokeshappa-Resume.pdf'
 ---
 <html lang="en">
@@ -34,35 +52,71 @@ const cv=base+'/Suhas-Lokeshappa-Resume.pdf'
       <small>Weingarten, Germany</small>
       <h1>Suhas<br/>Lokeshappa<span>.</span></h1>
       <h2>Embedded Systems Engineer</h2>
-      <p>I test how real-time systems behave under load. In robotics, I’m interested in what happens between a camera capturing a frame and a controller acting on it.</p>
+      <p>I verify real-time software and study how robots sense, decide and act. My goal is to design computing architectures for physical AI, where processors, software and sensors have to meet the same deadline.</p>
       <div class="links"><a class="primary" href="#projects">Selected work ↓</a><a href={profile.linkedin}>LinkedIn ↗</a></div>
     </div>
-    <a class="drawing" href="#skyguard" aria-label="Read about the SkyGuard quadrotor concept"><Quadrotor/></a>
+    <figure>
+      <div class="bench">
+        <img src={base+'/bench.png'} width="1536" height="1024" fetchpriority="high" alt="Electronics workbench with a robotic arm, oscilloscope and microcontroller"/>
+        {pins.map(([label,x,y,hash])=><a class="pin" href={lab+'#'+hash} style={'left:'+x+'%;top:'+y+'%'} aria-label={String(label)}><span>{label}</span></a>)}
+      </div>
+      <figcaption><a href={lab}>Explore the interactive workbench →</a></figcaption>
+    </figure>
   </section>
   <section id="projects">
     <h2>Selected work</h2>
     <div class="studies">
-      <article id="skyguard">
-        <small>01 &nbsp; / &nbsp; Team project · Feasibility</small>
-        <h3>SkyGuard</h3>
-        <p>Can a quadrotor detect when its perception data is too old to act on? Our three-person team is designing a simulated aircraft with a supervisor that checks proposed commands before they reach the flight controller.</p>
-        <p>For our first software-in-the-loop test, we ran a compiled C++17 S-function in an automatically generated Simulink model and verified its output. The flight controller and safety checks are planned.</p>
-        <a href={github+'/skyguard'}>Project overview on GitHub ↗</a>
-      </article>
-      <article id="thesis">
-        <small>02 &nbsp; / &nbsp; Master’s thesis proposal</small>
-        <h3>Predictable timing for physical AI</h3>
-        <p>A robot can process more frames per second and still act on stale information. How does sharing CPU and GPU resources affect the time from sensing to action?</p>
-        <p>I plan to vary the computing load on a robotic perception and control pipeline, then compare end-to-end latency, missed deadlines and energy use. The goal is to identify which configuration keeps the robot responsive within its power budget.</p>
-        <a href={lab+'#latency'}>Try the perception latency demo →</a>
-      </article>
+      {work.map(({id,type,title,body,link,label})=>{
+        const repo=repos.find(r=>r.focus===id)
+        const latest=repo?.latest
+        return <article id={id}>
+          <div class="art">
+            {id==='skyguard'?<Quadrotor/>:id==='framework'?
+              <svg viewBox="0 0 300 140" aria-hidden="true">
+                <path d="M56 70H244" stroke="#19363c" stroke-width="2"/>
+                {[36,150,264].map((x,i)=><g transform={'translate('+x+' 70)'}>
+                  <rect x="-29" y="-25" width="58" height="50" rx="6" fill={i===1?'#19363c':'#fff'} stroke="#19363c" stroke-width="2"/>
+                  <path d={['M-13 9V-9H0V9H13V-9','M-12 -8L-4 0L-12 8M2 9H14','M-13 0L-3 10L14 -10'][i]} fill="none" stroke={i===1?'white':'#df571c'} stroke-width="4"/>
+                  <text y="47" text-anchor="middle">{['INPUT','PYTEST','CHECK'][i]}</text>
+                </g>)}
+              </svg>:
+              <svg viewBox="0 0 300 140" aria-hidden="true">
+                {['SENSE','INFER','ACT'].map((l,i)=><g transform={'translate(0 '+(30+38*i)+')'}>
+                  <text x="5" y="5">{l}</text><path d="M64 0H292" stroke="#afbfbb"/>
+                  <rect x={[64,110,232][i]} y="-9" width={[42,118,36][i]} height="18" rx="3" fill={i===1?'#f26224':'#213f45'}/>
+                </g>)}
+                <path d="M279 10V130" stroke="#a34312" stroke-dasharray="4 3"/>
+              </svg>}
+          </div>
+          <small>{type}</small><h3>{title}</h3>
+          <p>{body}</p>
+          {latest && <a class="milestone" href={latest.url}><small>{latest.kind} · {latest.date}</small>{latest.title} ↗</a>}
+          <div class="more"><a href={link||repo?.url||github}>{label}</a>
+          {id==='thesis' && repo && <a href={repo.url}>GitHub ↗</a>}</div>
+        </article>
+      })}
     </div>
+  </section>
+  <section class="feature">
+    <a class="gallery" href={lab+'#post-'+note.id}>
+      <img src={base+'/'+note.photos[0].path} alt={note.photos[0].caption} loading="lazy"/>
+      <img src={base+'/'+note.photos[2].path} alt={note.photos[2].caption} loading="lazy"/>
+    </a>
+    <div><small>Field note · {note.topic}</small>
+    <h2>Which tests should I rerun?</h2>
+    <p>A three-line code change can affect several requirements. At Munich Embedded, I explored how to trace that impact and how a microcontroller can stand in for a physical system on a test bench.</p>
+    <a href={lab+'#post-'+note.id}>Read the note and see all six photos →</a>
+    {notes[0].id!==note.id && <p><a href={lab+'#post-'+notes[0].id}>Latest field note · {notes[0].topic} →</a></p>}</div>
   </section>
   <section id="experience">
     <div class="portrait"><img src={base+'/suhas-lokeshappa.jpg'} width="400" height="400" alt="Suhas Lokeshappa"/></div>
     <div>
-      <h2>Industry background</h2>
-      <p>At congatec in Ravensburg, I test whether a real-time hypervisor keeps operating systems isolated on Intel and AMD hardware. At L&amp;T Technology Services, I delivered over 500 hardware-in-the-loop tests for automotive controllers and automated 80–90% of test execution.</p>
+      {current && <small>{current.title} · {current.employer}</small>}
+      <h2>From verification to systems design</h2>
+      <p>At L&amp;T Technology Services, I delivered over 500 hardware-in-the-loop tests for automotive controllers. My work at congatec focuses on isolation in real-time hypervisors on Intel and AMD hardware. Both experiences shape how I approach robotics at RWU Weingarten.</p>
+      <details><summary>Selected certifications</summary>
+        {career.certifications.slice(0,3).map(c=><p>{c.name} · {c.issuer} {c.issued}</p>)}
+      </details>
       <a href={cv}>View full CV (PDF) ↗</a>
     </div>
   </section>

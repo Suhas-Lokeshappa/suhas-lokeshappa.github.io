@@ -75,4 +75,8 @@ function highlight(){
 }
 addEventListener('scroll',highlight)
 highlight()
-if(location.hash==='#latency') document.getElementById('latency')?.click()
+function openDemo(){
+  if(['#latency','#controller','#robot'].includes(location.hash))document.getElementById(location.hash.slice(1))?.click()
+}
+openDemo()
+addEventListener('hashchange',openDemo)

@@ -1,6 +1,7 @@
 import {readFileSync,writeFileSync} from 'node:fs'
 import {safeLabel} from './profile-fields.mjs'
 import {execFileSync} from 'node:child_process'
+import {project,highlight} from './highlights.mjs'
 const owner='Suhas-Lokeshappa'
 const clean=s=>s?.replace(/\s+/g,' ').trim()
 async function github(path,raw=false){
@@ -56,9 +57,11 @@ async function sync(){
       days[day]=(days[day]||0)+1
     }
     const events=releases(await list(path+'/releases'),await list(path+'/milestones?state=closed&sort=updated&direction=desc'))
+    const focus=project(repo)
+    const latest=focus ? highlight(repo,events,await list(path+'/pulls?state=closed&sort=updated&direction=desc')) : undefined
     const description=summary(md,repo.description)
     const prose=summary(md)
-    rows.push({name:repo.name,language:safeLabel(repo.language)||'',description,readme:prose!==description&&prose!=='Explore the source on GitHub.'?prose:'',
+    rows.push({name:repo.name,focus,latest,language:safeLabel(repo.language)||'',description,readme:prose!==description&&prose!=='Explore the source on GitHub.'?prose:'',
       url:repo.html_url,date:date(repo.pushed_at),archived:repo.archived,progress:progress(md),events,days,
       lastCommit:Object.keys(days).sort().at(-1)||null})
   }

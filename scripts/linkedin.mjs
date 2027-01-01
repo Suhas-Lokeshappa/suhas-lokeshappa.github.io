@@ -1,9 +1,11 @@
 import {existsSync, mkdirSync, writeFileSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
 
+import {safeLabel} from './profile-fields.mjs'
+import {execFileSync} from 'node:child_process'
 const topics = [
   ['Verification & validation', /\b(HIL|SIL|V&V|CANoe|dSPACE|ISO 26262|ASPICE|hardware.in.the.loop|functional safety)\b/i],
-  ['Robotics & physical AI', /\b(robotics?|robots|ROS ?2|physical AI|edge AI|autonomous systems)\b/i],
+  ['Robotics & physical AI', /\b(robotics?|robots|ROS ?2|physical AI|edge AI|SkyGuard|Simulink|GPU|accelerated computing|CUDA|quadrotor|autonomous systems)\b/i],
   ['Embedded systems', /\b(embedded|firmware|microcontrollers?|BMS|AUTOSAR|hypervisors?|RTOS|ECUs?|oscilloscopes?|real.time systems)\b/i]
 ]
 export function extract(event) {
@@ -25,12 +27,13 @@ export function extract(event) {
   const topic=topics.find(([,pattern])=>pattern.test(text))?.[0]
   if(!topic || /confidential|internal only|non.disclosure|@\S+\.\w+/i.test(text))return
   const lines=text.replace(/https?:\/\/\S+|#\S+/g,'').split(/\n+|(?<=[.!?])\s+/).map(s=>s.trim()).filter(s=>s.length>=18 && s.length<=500)
-  if(lines.length<2)return
+  if(!lines.length)return
   const media=p.content?.multiImage?.images ?? share?.media ?? (p.content?.media?[p.content.media]:[])
   const video=share?.shareMediaCategory==='VIDEO'||media.some(m=>String(m.id??m.media).startsWith('urn:li:video:'))
   const images=media.filter(m=>String(m.id??m.media).startsWith('urn:li:image:')||share?.shareMediaCategory==='IMAGE')
-  const title=lines[0].length<=95?lines.shift():topic+' · Field note'
-  const intro=lines.length>1?lines.shift(): 'An observation from my LinkedIn post.'
+  if(!images.length||video||lines.some(s=>!safeLabel(s)))return
+  const title=lines.length>=3&&lines[0].length<=95?lines.shift():topic+' · Field note'
+  const intro=lines.length>1?lines.shift(): 'From my engineering workbench.'
   const takeaways=lines.slice(0,3).map((body,i)=>({heading:i?'Observation '+(i+1):'Technical takeaway',body}))
   return {note:{id,urnType:urn[1],title,topic,intro,takeaways,photos:[],video},images}
 }
@@ -50,7 +53,16 @@ async function photo(m) {
   const bytes=Buffer.concat(chunks)
   const ext=bytes.subarray(0,3).toString('hex')==='ffd8ff'?'jpg':bytes.subarray(0,8).toString('hex')==='89504e470d0a1a0a'?'png':null
   if(!ext)throw Error()
-  return {bytes,ext}
+  // Re-encode without GPS, camera metadata or appended data.
+  const clean=execFileSync('python3',['-c',`import sys
+from PIL import Image,ImageOps
+Image.MAX_IMAGE_PIXELS=20000000
+im=ImageOps.exif_transpose(Image.open(sys.stdin.buffer,formats=['JPEG','PNG']))
+im.thumbnail((1800,1800))
+im=im.convert('RGB')
+im.info.clear()
+im.save(sys.stdout.buffer,'JPEG',quality=87)`],{input:bytes,maxBuffer:10000000,stdio:['pipe','pipe','ignore']})
+  return {bytes:clean,ext:'jpg'}
 }
 
 async function run(){
@@ -87,15 +99,16 @@ async function run(){
   if(LINKEDIN_MODE!=='publish'){console.log('Preview only.');return}
   for(const {note,images} of candidates.values()){
     const folder='public/field-notes/'+note.id
-    for(const m of images){
+    for(const m of images.slice(0,6)){
       try{
         const {bytes,ext}=await photo(m)
         const file=(note.photos.length+1)+'.'+ext
         mkdirSync(folder,{recursive:true})
         writeFileSync(folder+'/'+file,bytes,{flag:'wx'})
-        note.photos.push({file,caption:typeof m.altText==='string'&&m.altText.trim()?m.altText:note.title})
+        note.photos.push({file,caption:safeLabel(m.altText)||note.title})
       }catch{console.warn('Photo unavailable. See the original LinkedIn post.')}
     }
+    if(!note.photos.length)continue
     writeFileSync('src/field-notes/'+note.id+'.json',JSON.stringify(note,null,2)+'\n',{flag:'wx'})
   }
 }
