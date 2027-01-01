@@ -1,1 +1,74 @@
-{"roles":[],"certifications":[]}
+{
+  "roles": [
+    {
+      "title": "Software Qualification Engineer",
+      "employer": "congatec",
+      "start": "Mar 2026",
+      "end": ""
+    },
+    {
+      "title": "Engineer",
+      "employer": "L&T Technology Services",
+      "start": "Oct 2024",
+      "end": "Oct 2025"
+    },
+    {
+      "title": "System Test Engineer, Power Electronics R&D Centre",
+      "employer": "L&T Technology Services",
+      "start": "Dec 2023",
+      "end": "Aug 2024"
+    },
+    {
+      "title": "Engineer",
+      "employer": "L&T Technology Services",
+      "start": "Oct 2022",
+      "end": "Oct 2023"
+    },
+    {
+      "title": "Associate Engineer",
+      "employer": "L&T Technology Services Limited",
+      "start": "Oct 2021",
+      "end": "Oct 2022"
+    },
+    {
+      "title": "Engineer Intern",
+      "employer": "L&T Technology Services Limited",
+      "start": "Aug 2021",
+      "end": "Oct 2021"
+    },
+    {
+      "title": "Summer Intern",
+      "employer": "Contriver",
+      "start": "Jul 2019",
+      "end": "Aug 2019"
+    },
+    {
+      "title": "Student Representative",
+      "employer": "JSS SCIENCE AND TECHNOLOGY UNIVERSITY",
+      "start": "Aug 2017",
+      "end": "Aug 2021"
+    }
+  ],
+  "certifications": [
+    {
+      "name": "ISTQB Certified Tester Advanced Level – Test Analyst (CTAL-TA) v4.0",
+      "issuer": "ISTQB® - International Software Testing Qualifications Board",
+      "issued": "Dec 2026"
+    },
+    {
+      "name": "ISTQB® Foundation Level",
+      "issuer": "ISTQB® - International Software Testing Qualifications Board",
+      "issued": "Dec 2024"
+    },
+    {
+      "name": "JLPT (N5)",
+      "issuer": "The Japan Foundation",
+      "issued": "Jan 2023"
+    },
+    {
+      "name": "A1 German",
+      "issuer": "inlingua",
+      "issued": ""
+    }
+  ]
+}
