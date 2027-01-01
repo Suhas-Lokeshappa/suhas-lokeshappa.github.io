@@ -1,0 +1,35 @@
+<svg viewBox="0 0 500 450" fill="none" stroke="#1c3439" stroke-width="1.5" aria-hidden="true">
+  <defs>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" stroke="#dbe1dc" stroke-width="1"/></pattern>
+    <g id="arm">
+      <path d="M-19 0L-10 -141Q0 -155 10 -141L19 0" fill="#43555a"/>
+      <path d="M-5 -56V-118H5V-56" stroke="#b3c2c1"/>
+      <g transform="translate(0 -144)">
+        <circle r="88" stroke="#899a99" stroke-dasharray="4 4"/>
+        <circle r="80" stroke="#ccd4ce"/>
+        <circle r="21" fill="#f6f7f0"/>
+        <circle r="17" fill="#203236"/>
+        <g id="blade"><path d="M-7 0Q-16 -23 -9 -69L0 -79Q8 -61 6 0Z" fill="#b9c9c7" fill-opacity=".92"/><path d="M-6 -23L0 -69" stroke="#fff"/></g>
+        <use href="#blade" transform="rotate(180)"/>
+        <circle r="10" fill="#ff6c28"/><circle r="4" fill="#faf9f4"/>
+      </g>
+    </g>
+  </defs>
+  <rect x="10" y="10" width="480" height="400" fill="url(#grid)" stroke="none"/>
+  <path d="M250 6V414M6 210H494" stroke="#9eaaa9" stroke-dasharray="10 4 2 4"/>
+  <g transform="translate(250 210)">
+    {[45,135,225,315].map(a=><use href="#arm" transform={'rotate('+a+')'}/>)}
+    <path d="M-48 -33L-25 -65H25L48 -33V35L23 62H-23L-48 35Z" fill="#23383c"/>
+    <rect x="-20" y="-80" width="40" height="26" rx="6" fill="#53686b"/>
+    <circle cy="-69" r="10" fill="#ff7027"/><circle cy="-69" r="5" fill="#192c30"/>
+    <path d="M-31 -37L-17 -54H17L31 -37V32L15 51H-15L-31 32Z" fill="#faf9f4"/>
+    <path d="M-14 -17L0 -35L14 -17L0 -23Z" fill="#fa6423" stroke="none"/>
+    {[0,6,12,18,24].map(y=><path d={'M-14 '+y+'h28'} stroke-width="3"/>)}
+    {[-39,39].map(x=>[-29,29].map(y=><circle cx={x} cy={y} r="3" fill="white"/>))}
+    <path d="M-18 -107L0 -133L18 -107" stroke="#fa6423" stroke-width="3"/>
+  </g>
+  <path d="M10 19V10H19M481 10H490V19M10 401V410H19M481 410H490V401"/>
+  <g stroke="none" fill="#384e51" font-family="IBM Plex Mono,monospace" font-size="13" letter-spacing="1.2">
+    <text x="10" y="440">FIG. 01 / SKYGUARD</text><text x="490" y="440" text-anchor="end">CONCEPT · TOP VIEW</text>
+  </g>
+</svg>

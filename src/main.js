@@ -75,3 +75,4 @@ function highlight(){
 }
 addEventListener('scroll',highlight)
 highlight()
+if(location.hash==='#latency') document.getElementById('latency')?.click()

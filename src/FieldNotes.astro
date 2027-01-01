@@ -4,7 +4,7 @@ const notes=fieldFeed(import.meta.glob('./field-notes/*.json',{eager:true,import
 const base = import.meta.env.BASE_URL.replace(/\/$/,'')
 ---
 <section class="wrap" id="field-notes">
-  <h2><em>05 /</em> Engineering Field Notes</h2>
+  <h2><em>03 /</em> Engineering Field Notes</h2>
   {notes.map(note=>
     <article id={'post-'+note.id} class:list={['report', {plain:!note.photos.length}]}>
       {note.photos.length>0 && <div class="album">
